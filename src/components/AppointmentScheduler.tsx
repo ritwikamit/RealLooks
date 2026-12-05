@@ -206,11 +206,10 @@ export const AppointmentScheduler: React.FC<AppointmentSchedulerProps> = ({
                 key={d.dateStr}
                 type="button"
                 onClick={() => setSelectedDate(d.dateStr)}
-                className={`p-2 rounded-xl text-center cursor-pointer transition-all ${
-                  active
+                className={`p-2 rounded-xl text-center cursor-pointer transition-all ${active
                     ? 'bg-[#00105B] text-[#FCF9EC] gold-border-btn'
                     : 'bg-white/80 text-[#00105B] border border-[#00105B]/10 hover:bg-[#C9B5E0]/45'
-                }`}
+                  }`}
               >
                 <span className="block text-[10px] font-semibold uppercase">
                   {d.isToday ? 'Today' : d.dayName}
@@ -236,11 +235,10 @@ export const AppointmentScheduler: React.FC<AppointmentSchedulerProps> = ({
                 key={slot.time}
                 type="button"
                 onClick={() => setSelectedTime(slot.time)}
-                className={`py-2 px-2.5 rounded-xl text-xs font-bold cursor-pointer transition-all ${
-                  active
+                className={`py-2 px-2.5 rounded-xl text-xs font-bold cursor-pointer transition-all ${active
                     ? 'bg-[#6061B6] text-[#FCF9EC] shadow-xs'
                     : 'bg-white/80 text-[#00105B] border border-[#00105B]/10 hover:bg-[#C9B5E0]/45'
-                }`}
+                  }`}
               >
                 {slot.time}
               </button>

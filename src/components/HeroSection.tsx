@@ -51,13 +51,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     <section id="home" className="w-full px-3 sm:px-6 lg:px-8 pt-3 sm:pt-4 pb-6 sm:pb-8">
       <div
         ref={containerRef}
-        className="relative max-w-7xl mx-auto min-h-[78dvh] sm:min-h-[84vh] rounded-2xl sm:rounded-3xl overflow-hidden flex items-center justify-center px-4 sm:px-12 py-10 sm:py-14 shadow-[0_24px_60px_rgba(0,0,0,0.14)]"
+        className="relative max-w-7xl mx-auto min-h-[76dvh] sm:min-h-[82vh] rounded-2xl sm:rounded-3xl overflow-hidden flex items-center justify-center px-4 sm:px-12 py-12 sm:py-16 shadow-[0_24px_60px_rgba(0,0,0,0.14)]"
       >
-        {/* Clearly visible hero video with neutral light-dark fade */}
         <video
           ref={videoRef}
           src={HERO_REEL_URL}
-          poster="/images/salon-hero-interior.webp"
+          poster="/videos/posters/hero-reel.webp"
           autoPlay
           muted
           loop
@@ -74,22 +73,23 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, ease: 'easeOut' }}
-          className="relative z-10 max-w-3xl w-full text-center flex flex-col items-center gap-3.5 sm:gap-4"
+          className="relative z-10 max-w-3xl w-full text-center flex flex-col items-center gap-4 sm:gap-5"
         >
-          {/* Big Logo in Hero */}
-          <img
-            src="/images/logo.webp"
-            alt="Real Looks Unisex Salon"
-            fetchPriority="high"
-            className="h-24 sm:h-32 w-auto object-contain select-none drop-shadow-[0_8px_28px_rgba(0,0,0,0.45)]"
-          />
+          {/* Separate Dedicated Space for 4.9 / 5.0 Google Rating */}
+          <a
+            href={SALON_INFO.mapsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-md border border-[#D4AF37]/60 text-[#FCF9EC] text-xs font-bold tracking-wide shadow-sm transition-colors"
+          >
+            <CheckCircle2 className="w-3.5 h-3.5 text-[#D4AF37]" />
+            <span>4.9 out of 5.0 on Google</span>
+          </a>
 
-          {/* Theme Blue Cursive Tagline (No Box, readable over dark video) */}
           <p className="font-script text-3xl sm:text-4xl text-[#C9B5E0] drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)]">
             {SALON_INFO.tagline}
           </p>
 
-          {/* Luxury Serif Headline with Rotating Animated Gold Word every 2s */}
           <h1 className="font-luxury flex flex-col items-center tracking-wide leading-[1.02]">
             <span className="text-3xl sm:text-5xl lg:text-6xl font-bold text-[#FCF9EC] uppercase drop-shadow-[0_4px_20px_rgba(0,0,0,0.55)]">
               YOUR LOOK.
@@ -130,7 +130,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             {SALON_INFO.heroSubtitle}
           </p>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 w-full sm:w-auto pt-2">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 w-full sm:w-auto pt-1">
             <button
               type="button"
               onClick={onStartBooking}
@@ -159,15 +159,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-2 text-xs font-semibold text-[#FCF9EC]/90">
-            <a
-              href={SALON_INFO.mapsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-[#FFF1A8] hover:underline"
-            >
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#D4AF37]" />
-              <span>4.9 / 5.0 Google Rating</span>
-            </a>
             <span className="inline-flex items-center gap-1.5">
               <MapPin className="w-3.5 h-3.5 text-[#D4AF37]" />
               <span>Dani Bigha, near Vayuputra Fitness Club</span>

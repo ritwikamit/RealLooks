@@ -6,7 +6,6 @@ import { LoadingScreen } from './components/LoadingScreen';
 import { HeroSection } from './components/HeroSection';
 import { StudioVibeSection } from './components/StudioVibeSection';
 import { ReelVideoCard } from './components/ReelVideoCard';
-import { ServicesSection } from './components/ServicesSection';
 import { MastersSection } from './components/MastersSection';
 import { GallerySection } from './components/GallerySection';
 import { AboutSection } from './components/AboutSection';
@@ -149,7 +148,7 @@ export default function App() {
                       </div>
                     </div>
 
-                    <div className="lg:col-span-5 max-w-sm mx-auto w-full order-1 lg:order-2">
+                    <div className="lg:col-span-5 flex justify-center order-1 lg:order-2">
                       <ReelVideoCard reel={bridalReel} />
                     </div>
                   </div>
@@ -181,7 +180,7 @@ export default function App() {
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
                 {featuredCutReels.map((reel) => (
                   <ReelVideoCard key={reel.id} reel={reel} />
                 ))}
@@ -265,10 +264,6 @@ export default function App() {
               </div>
             </section>
 
-            <ServicesSection
-              onSelectService={handleSelectService}
-              onOpenServiceMenu={() => setIsServiceMenuOpen(true)}
-            />
             <AboutSection />
             <TestimonialsSection />
             <LocationContactSection />

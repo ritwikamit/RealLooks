@@ -15,7 +15,10 @@ export const ReelVideoCard: React.FC<ReelVideoCardProps> = ({ reel, className = 
   const [isMuted, setIsMuted] = useState(true);
   const [shouldLoad, setShouldLoad] = useState(false);
 
-  // Auto-mute this video when another video is unmuted
+  const posterUrl = reel.videoUrl
+    .replace('/videos/', '/videos/posters/')
+    .replace('.mp4', '.webp');
+
   useEffect(() => {
     const onOtherUnmute = (e: Event) => {
       const unmutedId = (e as CustomEvent<string>).detail;
@@ -28,7 +31,6 @@ export const ReelVideoCard: React.FC<ReelVideoCardProps> = ({ reel, className = 
     return () => window.removeEventListener(REEL_UNMUTE_EVENT, onOtherUnmute);
   }, [reel.id]);
 
-  // Lazy-attach video src when near viewport and auto-play/pause on visibility
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
@@ -40,7 +42,7 @@ export const ReelVideoCard: React.FC<ReelVideoCardProps> = ({ reel, className = 
           preloadObserver.disconnect();
         }
       },
-      { rootMargin: '300px' }
+      { rootMargin: '250px' }
     );
     preloadObserver.observe(el);
 
@@ -81,11 +83,12 @@ export const ReelVideoCard: React.FC<ReelVideoCardProps> = ({ reel, className = 
   return (
     <article
       ref={containerRef}
-      className={`relative rounded-2xl overflow-hidden border border-[#C9B5E0]/45 shadow-[0_14px_34px_rgba(0,16,91,0.12)] bg-[#00105B] aspect-[9/13] sm:aspect-[9/15] group ${className}`}
+      className={`relative rounded-2xl overflow-hidden border border-[#C9B5E0]/45 shadow-[0_14px_34px_rgba(0,16,91,0.12)] bg-[#00105B] w-full max-w-[270px] sm:max-w-[300px] mx-auto aspect-[9/12] max-h-[380px] group ${className}`}
     >
       <video
         ref={videoRef}
         src={shouldLoad ? reel.videoUrl : undefined}
+        poster={posterUrl}
         muted={isMuted}
         loop
         playsInline
@@ -100,7 +103,7 @@ export const ReelVideoCard: React.FC<ReelVideoCardProps> = ({ reel, className = 
         onClick={toggleMute}
         aria-label={isMuted ? `Unmute ${reel.title}` : `Mute ${reel.title}`}
         title={isMuted ? 'Unmute video' : 'Mute video'}
-        className="absolute top-3 right-3 z-10 w-10 h-10 sm:w-8 sm:h-8 rounded-xl bg-[#FCF9EC]/85 backdrop-blur-md border border-[#D4AF37]/60 text-[#00105B] flex items-center justify-center cursor-pointer hover:bg-[#C9B5E0] transition-colors shadow-sm"
+        className="absolute top-3 right-3 z-10 w-9 h-9 sm:w-8 sm:h-8 rounded-xl bg-[#FCF9EC]/85 backdrop-blur-md border border-[#D4AF37]/60 text-[#00105B] flex items-center justify-center cursor-pointer hover:bg-[#C9B5E0] transition-colors shadow-sm"
       >
         {isMuted ? (
           <VolumeX className="w-4 h-4" strokeWidth={2} />
@@ -110,13 +113,13 @@ export const ReelVideoCard: React.FC<ReelVideoCardProps> = ({ reel, className = 
       </button>
 
       <div className="absolute bottom-3 left-3 right-3 z-10 pointer-events-none">
-        <span className="inline-block px-2.5 py-0.5 rounded-md bg-[#C9B5E0]/90 backdrop-blur-sm text-[#00105B] text-[10px] font-bold uppercase tracking-wider mb-1.5">
+        <span className="inline-block px-2 py-0.5 rounded-md bg-[#C9B5E0]/90 backdrop-blur-sm text-[#00105B] text-[10px] font-bold uppercase tracking-wider mb-1">
           {reel.categoryLabel}
         </span>
-        <h3 className="text-sm sm:text-base font-bold text-[#FCF9EC] leading-snug">
+        <h3 className="text-sm font-bold text-[#FCF9EC] leading-snug">
           {reel.title}
         </h3>
-        <p className="text-xs text-[#FCF9EC]/80 mt-0.5 line-clamp-2 leading-relaxed">
+        <p className="text-[11px] text-[#FCF9EC]/80 mt-0.5 line-clamp-2 leading-relaxed">
           {reel.description}
         </p>
       </div>

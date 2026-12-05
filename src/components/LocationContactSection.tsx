@@ -28,25 +28,16 @@ export const LocationContactSection: React.FC = () => {
       </BlurReveal>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        {/* Left Column: Storefront Photo + Contact Info + Google Review QR */}
+        {/* Left Column: Real Looks Storefront Photo + Contact Info + Google Review QR */}
         <div className="lg:col-span-5 flex flex-col gap-5">
-          {/* Salon Front Photo */}
-          <div className="relative rounded-3xl overflow-hidden shadow-md aspect-[4/3] border border-white/80">
+          <div className="relative rounded-3xl overflow-hidden shadow-md aspect-[16/9] border border-white/80 bg-[#00105B]">
             <img
               src={SALON_PHOTOS.frontMain}
               alt="Real Looks Unisex Salon Storefront in Dani Bigha, Aurangabad"
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover object-center"
               loading="lazy"
               decoding="async"
             />
-            <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-[#00105B]/85 to-transparent text-[#FCF9EC]">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-[#C9B5E0]">
-                Our Entrance
-              </p>
-              <p className="text-sm font-bold">
-                Easy to spot near Vayuputra Fitness Club, Dani Bigha
-              </p>
-            </div>
           </div>
 
           <div className="glass-cream rounded-3xl p-6 flex-1 flex flex-col justify-between gap-4">
@@ -162,8 +153,8 @@ export const LocationContactSection: React.FC = () => {
           </div>
         </div>
 
-        {/* Right Column: Redesigned Map Card */}
-        <div className="lg:col-span-7 relative rounded-3xl overflow-hidden shadow-[0_16px_44px_rgba(0,16,91,0.1)] min-h-[300px] sm:min-h-[420px] bg-[#C9B5E0]/30 border border-white/80">
+        {/* Right Column: Clean Google Map (extra overlay removed) */}
+        <div className="lg:col-span-7 rounded-3xl overflow-hidden shadow-[0_16px_44px_rgba(0,16,91,0.1)] min-h-[300px] sm:min-h-[420px] bg-[#C9B5E0]/30 border border-white/80">
           <iframe
             title="Real Looks Unisex Salon Location Map"
             src="https://www.google.com/maps?q=Q957%2BRR4,+near+Vayuputra+Fitness+Club,+Dani+Bigha,+Aurangabad,+Bihar+824101,+India&output=embed"
@@ -171,25 +162,6 @@ export const LocationContactSection: React.FC = () => {
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
           />
-
-          <div className="absolute bottom-4 left-4 right-4 sm:right-auto sm:max-w-sm glass-surface rounded-2xl p-3.5 flex items-center justify-between gap-3">
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-[#6061B6]">
-                Landmark
-              </p>
-              <p className="text-xs font-bold text-[#00105B]">
-                Near Vayuputra Fitness Club, Dani Bigha
-              </p>
-            </div>
-            <a
-              href={SALON_INFO.mapsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-xs bg-[#00105B] text-[#FCF9EC] rounded-lg gold-border-btn flex-shrink-0"
-            >
-              Go
-            </a>
-          </div>
         </div>
       </div>
     </motion.section>

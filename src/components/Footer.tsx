@@ -28,7 +28,7 @@ export const Footer: React.FC<FooterProps> = ({
           loading="lazy"
         />
         <div
-          className="absolute inset-0 z-0 bg-gradient-to-br from-[#00105B]/90 via-[#00105B]/85 to-[#6061B6]/78 backdrop-blur-[2px]"
+          className="absolute inset-0 z-0 bg-black/52"
           aria-hidden="true"
         />
 
