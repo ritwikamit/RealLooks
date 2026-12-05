@@ -33,7 +33,9 @@ export default async function handler(
   }
 
   try {
-    let body = req.body as { action?: string; lang?: string; text?: string } | undefined;
+    let body = req.body as
+      | { action?: string; lang?: string; text?: string; avoid?: string[]; nonce?: number }
+      | undefined;
     if (!body || typeof body === 'string') {
       const chunks: Buffer[] = [];
       for await (const chunk of req) chunks.push(Buffer.from(chunk));
@@ -44,6 +46,7 @@ export default async function handler(
     const action = body?.action === 'improve' ? 'improve' : 'generate';
     const lang = body?.lang === 'en' ? 'en' : 'hi';
     const userText = (body?.text || '').trim();
+    const avoidList = Array.isArray(body?.avoid) ? body.avoid.slice(0, 8) : [];
 
     const apiKey =
       process.env.ReviewBotRealLooks ||
@@ -65,13 +68,28 @@ export default async function handler(
       'o3+ or korean facial glow',
       'bridal makeup room and draping',
       'clean ac ambience and polite staff near vayuputra fitness club',
+      'l’oreal hair spa and head massage',
+      'nail care or de-tan cleanup',
+    ];
+    const styles = [
+      'very short lazy 4 to 8 word phone text',
+      'two casual half-sentences joined with ..',
+      'recommendation to someone looking for a salon in aurangabad',
+      'comparison with other local salons without naming any',
+      'reaction focused on one specific detail (hygiene, cooling, or listening)',
+      'detailed 3-thought casual visit recap',
     ];
     const randomTopic = topics[Math.floor(Math.random() * topics.length)];
+    const randomStyle = styles[Math.floor(Math.random() * styles.length)];
+    const avoidClause =
+      avoidList.length > 0
+        ? ` Do NOT repeat or start like these recent lines: ${avoidList.map((s) => `"${s}"`).join(', ')}.`
+        : '';
 
     const userPrompt =
       action === 'improve'
         ? `action: improve. lang: ${lang}. Rewrite this rough customer thought naturally in all lowercase: "${userText}"`
-        : `action: generate. lang: ${lang}. Write 1 fresh random review focusing casually on ${randomTopic}. Random length and random starting word.`;
+        : `action: generate. lang: ${lang}. Style: ${randomStyle}. Topic: ${randomTopic}. Seed: ${body?.nonce || Math.random()}.${avoidClause}`;
 
     let generated = '';
 

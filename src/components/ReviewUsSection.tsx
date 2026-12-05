@@ -4,6 +4,8 @@ import { SALON_INFO } from '../data/salonData';
 import {
   ReviewLang,
   generateRandomHumanReview,
+  getRecentReviews,
+  rememberReview,
   devanagariToLatin,
   mergeSpeechChunks,
   copyToClipboardRobust,
@@ -66,14 +68,22 @@ export const ReviewUsSection: React.FC = () => {
     setIsLoading(true);
     setVoiceError('');
     try {
+      const recent = getRecentReviews();
       const res = await fetch('/api/feedback/improve', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action, lang, text: reviewText }),
+        body: JSON.stringify({
+          action,
+          lang,
+          text: reviewText,
+          avoid: recent.slice(0, 8),
+          nonce: Math.random(),
+        }),
       });
       if (res.ok) {
         const data = await res.json();
-        if (data?.text && !data.fallback) {
+        if (data?.text && !data.fallback && !recent.includes(data.text.trim().toLowerCase())) {
+          rememberReview(data.text);
           streamText(data.text);
           return;
         }
@@ -87,6 +97,7 @@ export const ReviewUsSection: React.FC = () => {
       action === 'improve' && reviewText.trim()
         ? reviewText.trim().toLowerCase()
         : generateRandomHumanReview(lang);
+    rememberReview(offline);
     streamText(offline);
   };
 

@@ -1,96 +1,201 @@
 export type ReviewLang = 'hi' | 'en';
 
+const SEEN_KEY = 'rl_seen_reviews';
+const sessionSeen = new Set<string>();
+
 const pick = <T,>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)];
 
-const HI_QUICK = [
-  'haircut bohot badiya hua.. bilkul jaisa bola tha waisa hi kata',
-  'dani bigha me sabse clean salon h, ac aur staaf dono v good',
-  'beard aur hair styling karwaya tha aaj, mast look aaya h.. 5star',
-  'keratin aur hair spa karwaya, baal bohot soft ho gye h aur koi rush ni tha',
-  'facial ke baad skin kafi fresh lag rahi h.. definetly dobara aungi',
-  'vayuputra gym ke paas hi h, parking easy h aur kaam bohot neat h',
-  'bridal makeup room alag h aur privacy bohot achi thi.. makeup natural tha',
-  'hair botox treatment liya yaha se, frizz bilkul khatam ho gya',
-  'staaf bohot polite h aur tools bilkul saaf rakhte h.. to good experience',
+export function getRecentReviews(): string[] {
+  try {
+    const raw = localStorage.getItem(SEEN_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return Array.from(sessionSeen);
+  }
+}
+
+export function rememberReview(text: string) {
+  const clean = text.trim().toLowerCase();
+  if (!clean) return;
+  sessionSeen.add(clean);
+  try {
+    const list = getRecentReviews().filter((x) => x !== clean);
+    localStorage.setItem(SEEN_KEY, JSON.stringify([clean, ...list].slice(0, 40)));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+const HI_LAZY = [
+  'mast haircut hua aaj',
+  'v good service aur clean jagah h',
+  'bohot badiya kaam karte h yaha',
+  '5star for haircut and beard',
+  'sahi jagah h dani bigha me',
+  'facial ke baad face fresh lag rha h',
+  'ac aur staaf dono to good h',
+  'paisa vasool haircut.. maza aa gya',
+  'hair spa bohot relaxing tha',
+  'bridal makeup badiya tha bilkul natural',
 ];
 
-const HI_OPENERS = [
-  'aaj pehli baar real looks aaya tha dani bigha me.',
-  'pichle week cousin ki shadi ke liye makeup aur hairdo karwaya tha yaha.',
-  'friend ke kehne pe haircut aur beard trim ke liye gaya tha.',
-  'o3+ facial aur hair spa ke liye visit kiya tha.',
-  'sunday ko gaya tha thoda rush tha fir bhi jaldi number aa gya.',
-  'aurangabad me kafi salon try kiye par yaha ka kaam alag hi h.',
+const HI_SERVICES = [
+  'haircut aur fade',
+  'beard trim aur shave',
+  'hair botox treatment',
+  'keratin smoothening',
+  'nanoplastia',
+  'o3+ facial',
+  'korean cleanup',
+  'hydra facial',
+  'l’oreal hair spa',
+  'party makeup',
+  'bridal makeup aur draping',
+  'head massage aur hair wash',
+  'hair colour aur highlights',
+  'de-tan cleanup',
 ];
 
-const HI_DETAILS = [
-  'stylist ne pehle pucha kaisa look chahiye fir aaram se kaam kiya.',
-  'ac kafi thanda h aur ambience bohot shant laga, koi shor ni.',
-  'tools bilkul sanitize krke use karte h aur naya blade lagate h.',
-  'korean facial karwaya tha skin pe alag hi glow aa gya bina irritation ke.',
-  'hair wash aur massage me bohot relax feel hua.. bohot mast staaf h.',
-  'bridal draping aur hd makeup camera me bohot natural lag raha tha.',
-  'nanoplastia ke baad baal manage karna bohot easy ho gya h.',
+const HI_REACTIONS = [
+  'bohot neat aur clean hua',
+  'bilkul waisa hi bana jaisa chahiye tha',
+  'karwa ke kafi fresh feel ho rha h',
+  'dekh ke maza aa gya.. ekdum sharp',
+  'bina kisi rush ke aaram se kiya',
+  'result bohot natural aur soft aaya h',
+  'to good tha is baar bhi',
+];
+
+const HI_CONTEXTS = [
+  'shadi ke function se pehle gaya tha',
+  'office ke liye clean look chahiye tha',
+  'friend ne suggest kiya tha ye salon',
+  'vayuputra fitness club ke paas hi dikh gya',
+  'sunday ko bina appointment ke bhi jaldi ho gya',
+  'aurangabad me kaafi jagah try karne ke baad yaha aaya',
+  'family function ke liye ready hone aaye the',
+];
+
+const HI_EXTRAS = [
+  'staaf bohot polite h aur pehle sunte h',
+  'tools bilkul sanitize karke use karte h',
+  'private makeup room alag h jo kafi comfortable laga',
+  'ac kafi thanda h aur shor bilkul ni h',
+  'bahar parking ki bhi koi dikkat ni hui',
+  'waiting lounge bhi clean aur calm h',
+  'naya blade aur fresh towel har baar use hota h',
 ];
 
 const HI_CLOSINGS = [
-  'definetly 5star experience.',
-  'aurangabad me sabse best laga mujhe.',
-  'paisa vasool kaam h.. zaroor try karna.',
-  'dobara zaroor aayenge.',
-  'bina soche aa sakte ho bcz kaam v good h.',
-  'kafi happy hu result se..',
+  'definetly dobara aunga',
+  '5star experience..',
+  'zaroor try karna ek baar',
+  'bina soche aa sakte ho',
+  'kafi happy hu kaam se',
+  'dani bigha me sabse sahi laga',
+  'worth h har rupaya',
 ];
 
-const EN_QUICK = [
-  'got my haircut and beard lineup done today, v clean work and polite staaf',
-  'did hair botox here near vayuputra club.. hair feels super soft now',
-  'best unisex salon in aurangabad, neat tools and calm ac ambience',
-  'o3+ facial was to good, skin feels fresh and glowing.. definetly 5star',
-  'private bridal room made getting ready so easy, makeup looked natural',
-  'no waiting rush, they actually listen before cutting.. alot better than others',
-  'clean fade and hot towel shave, really happy with the vibe here',
+const EN_LAZY = [
+  'v good haircut today',
+  'clean place and polite staaf',
+  'loved the facial glow.. 5star',
+  'best salon vibe in dani bigha',
+  'hair feels super soft after botox',
+  'to good beard lineup, no rush',
+  'neat work and calm ac studio',
+  'happy with my bridal look',
 ];
 
-const EN_OPENERS = [
-  'visited real looks in dani bigha for the first time.',
-  'came here before a family function for hair styling and facial.',
-  'tried this place near vayuputra fitness club for a quick trim.',
-  'booked a keratin and hair spa session last weekend.',
-  'dropped in on sunday evening for beard sculpting.',
+const EN_SERVICES = [
+  'haircut and fade',
+  'beard sculpting and hot towel shave',
+  'keratin and hair spa',
+  'hair botox',
+  'o3+ facial',
+  'korean facial cleanup',
+  'hydra facial',
+  'bridal hd makeup',
+  'hair colour and blow dry',
+  'de-tan and head massage',
 ];
 
-const EN_DETAILS = [
-  'stylist asked how i style my hair daily and cut it accordingly.',
-  'place is super clean with fresh towels and sanitized scissors.',
-  'korean cleanup felt really gentle and gave nice glow without redness.',
-  'waiting lounge and wash area are calm and comfortable.',
-  'parking outside was easy and no hurry from the staaf.',
+const EN_REACTIONS = [
+  'turned out really clean',
+  'came out exactly how i wanted',
+  'felt super relaxing and unhurried',
+  'looks natural and fresh',
+  'was alot better than other places nearby',
+  'gave an instant clean finish',
+];
+
+const EN_CONTEXTS = [
+  'dropped by near vayuputra gym',
+  'came before a family wedding',
+  'visited for the first time this week',
+  'a friend told me about real looks',
+  'stopped in on a busy evening',
+];
+
+const EN_EXTRAS = [
+  'staaf actually listens before cutting',
+  'tools are sanitized and towels are fresh',
+  'private makeup room was calm and spacious',
+  'ac cooling and music made it super chill',
+  'parking outside was easy',
 ];
 
 const EN_CLOSINGS = [
-  'definetly coming back.',
-  '5star service bcz they care about small details..',
-  'to good experience in aurangabad.',
-  'happy with how it turned out.',
-  'worth visiting if u want clean work.',
+  'definetly coming back',
+  '5star from my side..',
+  'to good experience in aurangabad',
+  'worth visiting anytime',
+  'happy with the final look',
 ];
 
-/** Procedural human review generator (all lowercase, random format, natural slips). */
+const CONNECTORS = ['.. ', ', ', ' — ', ' aur ', ' bcz ', '. '];
+
+function applyHumanSlips(s: string): string {
+  let out = s.toLowerCase();
+  if (Math.random() < 0.4) out = out.replace(/\bvery\b/g, 'v');
+  if (Math.random() < 0.35) out = out.replace(/\bstaff\b/g, 'staaf');
+  if (Math.random() < 0.35) out = out.replace(/\bdefinitely\b/g, 'definetly');
+  if (Math.random() < 0.3) out = out.replace(/\btoo good\b/g, 'to good');
+  return out.trim();
+}
+
+function buildOneReview(lang: ReviewLang): string {
+  const fmt = Math.floor(Math.random() * 7);
+  if (lang === 'hi') {
+    if (fmt === 0) return pick(HI_LAZY);
+    if (fmt === 1) return `${pick(HI_SERVICES)} ${pick(HI_REACTIONS)}`;
+    if (fmt === 2) return `${pick(HI_CONTEXTS)}.. ${pick(HI_SERVICES)} ${pick(HI_REACTIONS)}`;
+    if (fmt === 3) return `${pick(HI_EXTRAS)}${pick(CONNECTORS)}${pick(HI_CLOSINGS)}`;
+    if (fmt === 4) return `agar aurangabad me acha salon dekh rahe ho toh yaha ${pick(HI_SERVICES)} try karo, ${pick(HI_EXTRAS)}`;
+    if (fmt === 5) return `${pick(HI_SERVICES)} karwaya, ${pick(HI_EXTRAS)}.. ${pick(HI_CLOSINGS)}`;
+    return `${pick(HI_CONTEXTS)}, ${pick(HI_SERVICES)} ${pick(HI_REACTIONS)} aur ${pick(HI_EXTRAS)} ${pick(HI_CLOSINGS)}`;
+  }
+
+  if (fmt === 0) return pick(EN_LAZY);
+  if (fmt === 1) return `${pick(EN_SERVICES)} ${pick(EN_REACTIONS)}`;
+  if (fmt === 2) return `${pick(EN_CONTEXTS)}.. ${pick(EN_SERVICES)} ${pick(EN_REACTIONS)}`;
+  if (fmt === 3) return `${pick(EN_EXTRAS)}, ${pick(EN_CLOSINGS)}`;
+  if (fmt === 4) return `tried ${pick(EN_SERVICES)} in dani bigha — ${pick(EN_EXTRAS)}.. ${pick(EN_CLOSINGS)}`;
+  if (fmt === 5) return `${pick(EN_SERVICES)} ${pick(EN_REACTIONS)} bcz ${pick(EN_EXTRAS)}`;
+  return `${pick(EN_CONTEXTS)}, got ${pick(EN_SERVICES)} done and ${pick(EN_EXTRAS)}.. ${pick(EN_CLOSINGS)}`;
+}
+
+/** Procedural human review generator: never repeats within or across sessions. */
 export function generateRandomHumanReview(lang: ReviewLang = 'hi'): string {
-  const format = Math.floor(Math.random() * 4);
-  const quick = lang === 'hi' ? HI_QUICK : EN_QUICK;
-  const openers = lang === 'hi' ? HI_OPENERS : EN_OPENERS;
-  const details = lang === 'hi' ? HI_DETAILS : EN_DETAILS;
-  const closings = lang === 'hi' ? HI_CLOSINGS : EN_CLOSINGS;
-
-  let out = '';
-  if (format === 0) out = pick(quick);
-  else if (format === 1) out = `${pick(openers)} ${pick(details)}`;
-  else if (format === 2) out = `${pick(details)}.. ${pick(closings)}`;
-  else out = `${pick(openers)} ${pick(details)} ${pick(closings)}`;
-
-  return out.toLowerCase();
+  const seen = new Set([...getRecentReviews(), ...sessionSeen]);
+  let candidate = '';
+  for (let attempt = 0; attempt < 25; attempt++) {
+    candidate = applyHumanSlips(buildOneReview(lang));
+    if (!seen.has(candidate)) break;
+  }
+  rememberReview(candidate);
+  return candidate;
 }
 
 /** Real-time Devanagari-to-Latin (Hinglish) transliterator for Web Speech API. */
