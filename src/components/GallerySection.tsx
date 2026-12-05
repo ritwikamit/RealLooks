@@ -3,41 +3,55 @@ import { REEL_VIDEOS, GALLERY_ITEMS } from '../data/salonData';
 import { ReelVideoCard } from './ReelVideoCard';
 import { BlurReveal } from './BlurReveal';
 
-const FILTER_TABS = [
-  { id: 'all', label: 'All Cuts & Ambience' },
-  { id: 'reels', label: 'Video Cuts & Bridal' },
+interface GallerySectionProps {
+  mode: 'cuts' | 'ambience';
+}
+
+const CUT_TABS = [
+  { id: 'all', label: 'All Videos' },
+  { id: 'hair', label: 'Haircuts & Styling' },
+  { id: 'grooming', label: 'Beard & Fade' },
+  { id: 'bridal', label: 'Bridal Makeup' },
+];
+
+const AMBIENCE_TABS = [
+  { id: 'all', label: 'All Photos' },
   { id: 'ambience', label: 'Studio Ambience' },
   { id: 'spaces', label: 'Makeup, Spa & Lounge' },
 ];
 
-export const GallerySection: React.FC = () => {
+export const GallerySection: React.FC<GallerySectionProps> = ({ mode }) => {
   const [filter, setFilter] = useState<string>('all');
 
-  const galleryReels = REEL_VIDEOS.filter((reel) => reel.id !== 'reel-feature');
+  const allReels = REEL_VIDEOS.filter((reel) => reel.id !== 'reel-feature');
+  const filteredReels =
+    filter === 'all' ? allReels : allReels.filter((r) => r.category === filter);
 
-  const showReels = filter === 'all' || filter === 'reels';
   const filteredPhotos = GALLERY_ITEMS.filter((item) => {
-    if (filter === 'reels') return false;
     if (filter === 'all') return true;
     if (filter === 'ambience') return item.category === 'ambience';
     return item.category !== 'ambience';
   });
 
+  const tabs = mode === 'cuts' ? CUT_TABS : AMBIENCE_TABS;
+
   return (
-    <section id="gallery" className="py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto scroll-mt-20">
+    <section id={mode} className="py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto scroll-mt-20">
       <BlurReveal className="text-center max-w-2xl mx-auto mb-10">
         <p className="font-script text-3xl sm:text-4xl text-[#6061B6] mb-1">
-          Real people, real spaces
+          {mode === 'cuts' ? 'Real people, real confidence' : 'Calm, clean & welcoming'}
         </p>
         <h2 className="text-3xl sm:text-4xl font-extrabold text-[#00105B] tracking-tight">
-          Cuts, Bridal & Studio Ambience
+          {mode === 'cuts' ? 'Cuts, Fades & Bridal Reels' : 'Our Studio Ambience'}
         </h2>
         <p className="mt-2.5 text-sm sm:text-base text-[#00105B]/70">
-          Every clip and photograph below is from our actual studio in Dani Bigha. Videos play automatically when they come on screen.
+          {mode === 'cuts'
+            ? 'Every clip is from our actual chairs in Dani Bigha. Videos play automatically when they come on screen.'
+            : 'Real photographs of our styling floor, private bridal room, wash zone, and waiting lounge.'}
         </p>
 
         <div className="flex flex-wrap justify-center gap-2 mt-6">
-          {FILTER_TABS.map((tab) => (
+          {tabs.map((tab) => (
             <button
               key={tab.id}
               type="button"
@@ -54,15 +68,13 @@ export const GallerySection: React.FC = () => {
         </div>
       </BlurReveal>
 
-      {showReels && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
-          {galleryReels.map((reel) => (
+      {mode === 'cuts' ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredReels.map((reel) => (
             <ReelVideoCard key={reel.id} reel={reel} />
           ))}
         </div>
-      )}
-
-      {filteredPhotos.length > 0 && (
+      ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredPhotos.map((item) => (
             <article

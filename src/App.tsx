@@ -94,7 +94,7 @@ export default function App() {
           <>
             <HeroSection
               onStartBooking={openBooking}
-              onExploreCuts={() => handleNavigate('gallery')}
+              onExploreCuts={() => handleNavigate('cuts')}
             />
 
             <StudioVibeSection onBookClick={openBooking} />
@@ -170,7 +170,7 @@ export default function App() {
 
                 <button
                   type="button"
-                  onClick={() => handleNavigate('gallery')}
+                  onClick={() => handleNavigate('cuts')}
                   className="btn btn-sm bg-[#00105B] hover:bg-[#6061B6] text-[#FCF9EC] font-bold text-xs uppercase rounded-xl glass-btn gold-border-btn px-5 self-start sm:self-auto"
                 >
                   Watch All Cuts
@@ -236,10 +236,10 @@ export default function App() {
 
                 <button
                   type="button"
-                  onClick={() => handleNavigate('gallery')}
+                  onClick={() => handleNavigate('ambience')}
                   className="btn btn-sm bg-[#C9B5E0]/75 hover:bg-[#C9B5E0] text-[#00105B] border-0 font-bold text-xs uppercase rounded-xl glass-btn px-5 self-start sm:self-auto"
                 >
-                  View Full Gallery
+                  View All Ambience
                 </button>
               </div>
 
@@ -289,9 +289,15 @@ export default function App() {
           </>
         )}
 
-        {activePage === 'gallery' && (
+        {activePage === 'cuts' && (
           <div className="pt-6">
-            <GallerySection />
+            <GallerySection key="cuts" mode="cuts" />
+          </div>
+        )}
+
+        {activePage === 'ambience' && (
+          <div className="pt-6">
+            <GallerySection key="ambience" mode="ambience" />
           </div>
         )}
 
