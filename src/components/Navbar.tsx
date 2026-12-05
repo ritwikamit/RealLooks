@@ -1,22 +1,21 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, X, Calendar, Phone } from 'lucide-react';
+import { Menu, X, Calendar, Phone, BookOpen } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { SALON_INFO } from '../data/salonData';
 
-export type PageView = 'home' | 'services' | 'masters' | 'gallery' | 'store' | 'about' | 'contact';
+export type PageView = 'home' | 'masters' | 'gallery' | 'about' | 'contact';
 
 interface NavbarProps {
   activePage: PageView;
   onNavigate: (page: PageView) => void;
   onBookClick: () => void;
+  onOpenServiceMenu: () => void;
 }
 
 const NAV_ITEMS: { id: PageView; label: string }[] = [
   { id: 'home', label: 'Home' },
-  { id: 'services', label: 'Services' },
-  { id: 'gallery', label: 'Cuts & Reels' },
+  { id: 'gallery', label: 'Cuts & Ambience' },
   { id: 'masters', label: 'Team' },
-  { id: 'store', label: 'Shop' },
   { id: 'about', label: 'About' },
   { id: 'contact', label: 'Visit' },
 ];
@@ -25,6 +24,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   activePage,
   onNavigate,
   onBookClick,
+  onOpenServiceMenu,
 }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -108,10 +108,21 @@ export const Navbar: React.FC<NavbarProps> = ({
               <Phone className="w-4 h-4 text-[#6061B6]" strokeWidth={2.1} />
             </a>
 
+            {/* Service Menu Book Button near Book Button */}
+            <button
+              type="button"
+              onClick={onOpenServiceMenu}
+              className="btn btn-sm bg-[#C9B5E0]/55 hover:bg-[#C9B5E0]/85 text-[#00105B] font-bold text-xs tracking-wide rounded-xl glass-btn gold-border-btn px-3 sm:px-3.5"
+            >
+              <BookOpen className="w-3.5 h-3.5 text-[#6061B6]" strokeWidth={2} />
+              <span className="hidden sm:inline">Service Menu</span>
+              <span className="sm:hidden">Menu</span>
+            </button>
+
             <button
               type="button"
               onClick={onBookClick}
-              className="btn btn-sm bg-[#FCF9EC] hover:bg-white text-[#00105B] font-bold text-xs tracking-wide rounded-xl glass-btn gold-border-btn px-4"
+              className="btn btn-sm bg-[#FCF9EC] hover:bg-white text-[#00105B] font-bold text-xs tracking-wide rounded-xl glass-btn gold-border-btn px-3.5 sm:px-4"
             >
               <Calendar className="w-3.5 h-3.5 text-[#D4AF37]" strokeWidth={2} />
               <span>Book</span>
@@ -130,7 +141,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         </nav>
       </motion.header>
 
-      {/* Mobile Left Slide-In Drawer (outside transformed header so fixed positioning covers full viewport) */}
+      {/* Mobile Left Slide-In Drawer */}
       <AnimatePresence>
         {mobileOpen && (
           <>
@@ -153,7 +164,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               aria-label="Mobile Navigation"
             >
               <div>
-                {/* Top Logo + Close */}
                 <div className="flex items-center justify-between pb-5 border-b border-[#00105B]/10">
                   <img
                     src="/images/logo.webp"
@@ -170,7 +180,6 @@ export const Navbar: React.FC<NavbarProps> = ({
                   </button>
                 </div>
 
-                {/* List-wise Menu Items */}
                 <ul className="flex flex-col gap-1.5 mt-5">
                   {NAV_ITEMS.map((item) => {
                     const isActive = activePage === item.id;
@@ -190,10 +199,22 @@ export const Navbar: React.FC<NavbarProps> = ({
                       </li>
                     );
                   })}
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileOpen(false);
+                        onOpenServiceMenu();
+                      }}
+                      className="w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-[#00105B]/85 hover:bg-[#C9B5E0]/35 flex items-center gap-2 cursor-pointer"
+                    >
+                      <BookOpen className="w-4 h-4 text-[#6061B6]" />
+                      <span>Service Menu Book</span>
+                    </button>
+                  </li>
                 </ul>
               </div>
 
-              {/* Drawer Bottom Actions */}
               <div className="pt-4 border-t border-[#00105B]/10 flex flex-col gap-2.5">
                 <button
                   type="button"

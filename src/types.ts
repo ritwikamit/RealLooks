@@ -12,11 +12,21 @@ export interface ServiceItem {
   categoryName: string;
   description: string;
   durationMinutes: number;
-  price: number;
+  price?: number;
+  priceLabel?: string;
   targetGender: 'Unisex' | 'Men' | 'Women';
   isPopular?: boolean;
   image?: string;
   includes?: string[];
+}
+
+export interface ServiceBookChapter {
+  id: string;
+  chapterNumber: number;
+  title: string;
+  subtitle: string;
+  note?: string;
+  items: string[];
 }
 
 export interface Stylist {
@@ -35,7 +45,7 @@ export interface BookingRequest {
   id: string;
   serviceId: string;
   serviceName: string;
-  servicePrice: number;
+  servicePrice?: number;
   serviceDuration: number;
   stylistId: string;
   stylistName: string;
@@ -62,7 +72,7 @@ export interface ReviewItem {
 export interface ReelItem {
   id: string;
   title: string;
-  category: 'feature' | 'hair' | 'grooming';
+  category: 'feature' | 'hair' | 'grooming' | 'bridal';
   categoryLabel: string;
   videoUrl: string;
   description: string;
@@ -72,22 +82,10 @@ export interface ReelItem {
 export interface GalleryItem {
   id: string;
   title: string;
-  category: 'all' | 'hair' | 'grooming' | 'facial' | 'bridal' | 'interior';
+  category: 'all' | 'ambience' | 'makeup' | 'haircare' | 'reception' | 'waiting' | 'crew';
   categoryLabel: string;
   imageUrl: string;
   description?: string;
-}
-
-export interface StoreProduct {
-  id: string;
-  name: string;
-  category: string;
-  price: number;
-  oldPrice?: number;
-  description: string;
-  volume: string;
-  image: string;
-  tag?: string;
 }
 
 export interface FAQItem {

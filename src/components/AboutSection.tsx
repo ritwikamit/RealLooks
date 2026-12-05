@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { ShieldCheck, Award, HeartHandshake, MapPin } from 'lucide-react';
-import { SALON_INFO } from '../data/salonData';
+import { SALON_INFO, SALON_PHOTOS } from '../data/salonData';
 import { BlurReveal } from './BlurReveal';
 
 export const AboutSection: React.FC = () => {
@@ -17,11 +17,11 @@ export const AboutSection: React.FC = () => {
       <div className="glass-cream rounded-3xl p-6 sm:p-10 lg:p-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-5 space-y-4">
-            <div className="rounded-2xl overflow-hidden shadow-md">
+            <div className="rounded-2xl overflow-hidden shadow-md aspect-[4/3]">
               <img
-                src="/images/salon-hero-interior.webp"
-                alt="Real Looks Unisex Salon Interior in Dani Bigha"
-                className="w-full h-72 sm:h-80 object-cover"
+                src={SALON_PHOTOS.reception}
+                alt="Real Looks Unisex Salon Reception in Dani Bigha, Aurangabad"
+                className="w-full h-full object-cover"
                 loading="lazy"
                 decoding="async"
               />
@@ -46,7 +46,7 @@ export const AboutSection: React.FC = () => {
           <div className="lg:col-span-7 space-y-5">
             <BlurReveal>
               <p className="font-script text-3xl sm:text-4xl text-[#6061B6]">
-                Why people keep coming back
+                {SALON_INFO.tagline}
               </p>
 
               <h2 className="text-3xl sm:text-4xl font-extrabold text-[#00105B] leading-tight mt-2">
@@ -83,7 +83,7 @@ export const AboutSection: React.FC = () => {
                 <Award className="w-5 h-5 text-[#6061B6]" />
                 <h3 className="text-xs font-bold text-[#00105B]">Genuine Products</h3>
                 <p className="text-[11px] text-[#00105B]/70 leading-relaxed">
-                  Formaldehyde-free hair care and skin-safe formulas you can trust.
+                  L’Oréal, O3+, Kanpeki, Casmara, and formaldehyde-free hair care.
                 </p>
               </div>
             </div>

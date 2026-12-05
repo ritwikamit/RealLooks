@@ -1,23 +1,26 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
-import { Clock, Check, Scissors } from 'lucide-react';
+import { Clock, Check, Scissors, BookOpen } from 'lucide-react';
 import { SERVICES } from '../data/salonData';
 import { BlurReveal } from './BlurReveal';
 
 interface ServicesSectionProps {
   onSelectService: (serviceId: string) => void;
+  onOpenServiceMenu?: () => void;
 }
 
 const CATEGORIES = [
-  { id: 'all', label: 'All Services' },
+  { id: 'all', label: 'All Highlights' },
   { id: 'hair', label: 'Hair Cuts & Color' },
-  { id: 'grooming', label: 'Beard & Grooming' },
   { id: 'facial', label: 'Skin & Facials' },
   { id: 'spa', label: 'Hair Spa & Botox' },
   { id: 'bridal', label: 'Bridal & Groom' },
 ];
 
-export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectService }) => {
+export const ServicesSection: React.FC<ServicesSectionProps> = ({
+  onSelectService,
+  onOpenServiceMenu,
+}) => {
   const [activeCategory, setActiveCategory] = useState<string>('all');
 
   const filtered = SERVICES.filter((item) =>
@@ -34,7 +37,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
           What We Do Best
         </h2>
         <p className="mt-2.5 text-sm sm:text-base text-[#00105B]/70">
-          Honest prices, clean tools, and unhurried care—whether it’s a 30-minute refresh or your big wedding day.
+          Honest care, sanitized tools, and unhurried attention—whether it’s a 35-minute refresh or your wedding morning.
         </p>
 
         <div className="flex flex-wrap justify-center gap-2 mt-6">
@@ -65,7 +68,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
             transition={{ duration: 0.3 }}
             className="card glass-surface rounded-2xl overflow-hidden flex flex-col justify-between"
           >
-            <figure className="relative h-44 overflow-hidden">
+            <figure className="relative aspect-[4/3] overflow-hidden">
               <img
                 src={service.image}
                 alt={service.name}
@@ -87,8 +90,8 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
               </div>
 
               <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between text-[#FCF9EC]">
-                <span className="text-2xl font-extrabold text-[#FCF9EC]">
-                  ₹{service.price}
+                <span className="text-xs font-bold bg-[#00105B]/75 backdrop-blur-md px-2.5 py-1 rounded-lg border border-[#D4AF37]/50">
+                  {service.priceLabel || 'Enquire for Pricing'}
                 </span>
                 <span className="inline-flex items-center gap-1 text-xs font-semibold bg-[#00105B]/60 backdrop-blur-md px-2.5 py-1 rounded-lg">
                   <Clock className="w-3 h-3 text-[#C9B5E0]" />
@@ -124,12 +127,25 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
                 className="btn w-full bg-[#C9B5E0]/55 hover:bg-[#00105B] hover:text-[#FCF9EC] text-[#00105B] font-bold text-xs uppercase tracking-wider rounded-xl glass-btn gold-border-btn"
               >
                 <Scissors className="w-3.5 h-3.5" strokeWidth={2} />
-                <span>Book This</span>
+                <span>Book / Enquire</span>
               </button>
             </div>
           </motion.article>
         ))}
       </div>
+
+      {onOpenServiceMenu && (
+        <div className="mt-10 text-center">
+          <button
+            type="button"
+            onClick={onOpenServiceMenu}
+            className="btn bg-[#00105B] hover:bg-[#6061B6] text-[#FCF9EC] font-bold text-xs uppercase tracking-wider rounded-xl glass-btn gold-border-btn px-7"
+          >
+            <BookOpen className="w-4 h-4 text-[#D4AF37]" />
+            <span>Open Complete Service Menu Book</span>
+          </button>
+        </div>
+      )}
     </section>
   );
 };

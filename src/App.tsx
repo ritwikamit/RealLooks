@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import Lenis from 'lenis';
+import { Calendar, Sparkles } from 'lucide-react';
 import { Navbar, PageView } from './components/Navbar';
 import { LoadingScreen } from './components/LoadingScreen';
 import { HeroSection } from './components/HeroSection';
@@ -8,7 +9,6 @@ import { ReelVideoCard } from './components/ReelVideoCard';
 import { ServicesSection } from './components/ServicesSection';
 import { MastersSection } from './components/MastersSection';
 import { GallerySection } from './components/GallerySection';
-import { StoreSection } from './components/StoreSection';
 import { AboutSection } from './components/AboutSection';
 import { TestimonialsSection } from './components/TestimonialsSection';
 import { FAQSection } from './components/FAQSection';
@@ -17,16 +17,21 @@ import { Footer } from './components/Footer';
 import { MobileStickyBar } from './components/MobileStickyBar';
 import { ScrollProgressButton } from './components/ScrollProgressButton';
 import { BookingModal } from './components/BookingModal';
+import { ServicesBookModal } from './components/ServicesBookModal';
 import { BlurReveal } from './components/BlurReveal';
-import { REEL_VIDEOS } from './data/salonData';
+import { REEL_VIDEOS, SALON_PHOTOS, SALON_INFO } from './data/salonData';
 
 export default function App() {
   const [activePage, setActivePage] = useState<PageView>('home');
   const [selectedServiceId, setSelectedServiceId] = useState<string | null>(null);
   const [selectedStylistId, setSelectedStylistId] = useState<string | null>(null);
   const [isBookingOpen, setIsBookingOpen] = useState(false);
+  const [isServiceMenuOpen, setIsServiceMenuOpen] = useState(false);
 
-  const featuredCutReels = REEL_VIDEOS.filter((r) => r.id !== 'reel-feature').slice(0, 3);
+  const bridalReel = REEL_VIDEOS.find((r) => r.id === 'reel-bridal-1');
+  const featuredCutReels = REEL_VIDEOS.filter(
+    (r) => r.id !== 'reel-feature' && r.id !== 'reel-bridal-1'
+  ).slice(0, 3);
 
   // Smooth desktop scrolling via Lenis (mobile keeps native momentum scroll)
   useEffect(() => {
@@ -60,9 +65,7 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const openBooking = () => {
-    setIsBookingOpen(true);
-  };
+  const openBooking = () => setIsBookingOpen(true);
 
   const handleSelectService = (serviceId: string) => {
     setSelectedServiceId(serviceId);
@@ -82,6 +85,7 @@ export default function App() {
         activePage={activePage}
         onNavigate={handleNavigate}
         onBookClick={openBooking}
+        onOpenServiceMenu={() => setIsServiceMenuOpen(true)}
       />
 
       <main className="flex-1 w-full">
@@ -93,6 +97,65 @@ export default function App() {
             />
 
             <StudioVibeSection onBookClick={openBooking} />
+
+            {/* Bridal Makeup Video Reference Spotlight */}
+            {bridalReel && (
+              <section className="py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+                <div className="glass-mint rounded-3xl p-6 sm:p-10 lg:p-12">
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                    <div className="lg:col-span-7 space-y-5 order-2 lg:order-1">
+                      <BlurReveal>
+                        <p className="font-script text-3xl sm:text-4xl text-[#6061B6]">
+                          For the mornings you remember forever
+                        </p>
+                        <h2 className="text-3xl sm:text-4xl font-extrabold text-[#00105B] tracking-tight leading-tight mt-2">
+                          Bridal, HD & Airbrush Makeup
+                        </h2>
+                        <p className="text-sm sm:text-base text-[#00105B]/80 leading-relaxed mt-3">
+                          Wedding mornings can feel overwhelming—so we give you a calm, private makeup room where everything moves at your pace. From soft no-makeup looks to reception HD glam, saree draping, and hairdos, we make sure you still look like you, glowing from every angle.
+                        </p>
+                      </BlurReveal>
+
+                      <div className="grid grid-cols-2 gap-3 pt-1">
+                        <div className="rounded-2xl overflow-hidden aspect-[4/3] shadow-sm border border-white/70">
+                          <img
+                            src={SALON_PHOTOS.makeup1}
+                            alt="Real Looks Private Bridal Makeup Room"
+                            className="w-full h-full object-cover"
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        </div>
+                        <div className="rounded-2xl overflow-hidden aspect-[4/3] shadow-sm border border-white/70">
+                          <img
+                            src={SALON_PHOTOS.makeup2}
+                            alt="Real Looks Bridal Vanity and Dressing Suite"
+                            className="w-full h-full object-cover"
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap gap-3 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => handleSelectService('bridal-makeover')}
+                          className="btn bg-[#00105B] hover:bg-[#6061B6] text-[#FCF9EC] font-bold text-xs uppercase tracking-wider rounded-xl glass-btn gold-border-btn px-6"
+                        >
+                          <Sparkles className="w-4 h-4 text-[#D4AF37]" />
+                          <span>Enquire Bridal Trial</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="lg:col-span-5 max-w-sm mx-auto w-full order-1 lg:order-2">
+                      <ReelVideoCard reel={bridalReel} />
+                    </div>
+                  </div>
+                </div>
+              </section>
+            )}
 
             {/* 3 Featured Haircut Reels on Landing Page */}
             <section className="py-14 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
@@ -125,18 +188,91 @@ export default function App() {
               </div>
             </section>
 
-            <ServicesSection onSelectService={handleSelectService} />
+            {/* Crew & Real Studio Spaces (Aligned Horizontally) */}
+            <section className="py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+              <div className="glass-surface rounded-3xl p-6 sm:p-10">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center mb-8">
+                  <div className="lg:col-span-6 rounded-2xl overflow-hidden aspect-[4/3] shadow-md border border-white/80">
+                    <img
+                      src={SALON_PHOTOS.crewMain}
+                      alt="Real Looks Unisex Salon Crew in Aurangabad"
+                      className="w-full h-full object-cover"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+                  <div className="lg:col-span-6 space-y-4">
+                    <BlurReveal>
+                      <p className="font-script text-3xl sm:text-4xl text-[#6061B6]">
+                        {SALON_INFO.tagline}
+                      </p>
+                      <h2 className="text-3xl sm:text-4xl font-extrabold text-[#00105B] tracking-tight mt-2">
+                        The People Behind Every Smile
+                      </h2>
+                      <p className="text-sm sm:text-base text-[#00105B]/80 leading-relaxed mt-3">
+                        A great salon isn’t just mirrors and lights—it’s the people who welcome you at the door, remember how you like your fade, and check in until you’re genuinely happy with what you see.
+                      </p>
+                    </BlurReveal>
+                    <button
+                      type="button"
+                      onClick={openBooking}
+                      className="btn bg-[#00105B] hover:bg-[#6061B6] text-[#FCF9EC] font-bold text-xs uppercase tracking-wider rounded-xl glass-btn gold-border-btn px-6"
+                    >
+                      <Calendar className="w-4 h-4 text-[#D4AF37]" />
+                      <span>Book With Our Crew</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                  <div className="rounded-2xl overflow-hidden aspect-[4/3] relative shadow-sm">
+                    <img
+                      src={SALON_PHOTOS.reception}
+                      alt="Real Looks Reception Desk"
+                      className="w-full h-full object-cover"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-[#00105B]/85 to-transparent text-[#FCF9EC]">
+                      <p className="text-xs font-bold">Warm Reception</p>
+                    </div>
+                  </div>
+                  <div className="rounded-2xl overflow-hidden aspect-[4/3] relative shadow-sm">
+                    <img
+                      src={SALON_PHOTOS.waiting}
+                      alt="Real Looks Waiting Lounge"
+                      className="w-full h-full object-cover"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-[#00105B]/85 to-transparent text-[#FCF9EC]">
+                      <p className="text-xs font-bold">Calm Waiting Lounge</p>
+                    </div>
+                  </div>
+                  <div className="rounded-2xl overflow-hidden aspect-[4/3] relative shadow-sm">
+                    <img
+                      src={SALON_PHOTOS.haircare}
+                      alt="Real Looks Hair Wash & Spa Zone"
+                      className="w-full h-full object-cover"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-[#00105B]/85 to-transparent text-[#FCF9EC]">
+                      <p className="text-xs font-bold">Hair Care & Wash Zone</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <ServicesSection
+              onSelectService={handleSelectService}
+              onOpenServiceMenu={() => setIsServiceMenuOpen(true)}
+            />
             <AboutSection />
             <TestimonialsSection />
             <LocationContactSection />
           </>
-        )}
-
-        {activePage === 'services' && (
-          <div className="pt-6">
-            <ServicesSection onSelectService={handleSelectService} />
-            <FAQSection />
-          </div>
         )}
 
         {activePage === 'gallery' && (
@@ -148,12 +284,6 @@ export default function App() {
         {activePage === 'masters' && (
           <div className="pt-6">
             <MastersSection onSelectMaster={handleSelectMaster} />
-          </div>
-        )}
-
-        {activePage === 'store' && (
-          <div className="pt-6">
-            <StoreSection />
           </div>
         )}
 
@@ -172,7 +302,11 @@ export default function App() {
         )}
       </main>
 
-      <Footer onNavigate={handleNavigate} onBookClick={openBooking} />
+      <Footer
+        onNavigate={handleNavigate}
+        onBookClick={openBooking}
+        onOpenServiceMenu={() => setIsServiceMenuOpen(true)}
+      />
       <MobileStickyBar onBookClick={openBooking} />
       <ScrollProgressButton />
 
@@ -181,6 +315,12 @@ export default function App() {
         onClose={() => setIsBookingOpen(false)}
         initialServiceId={selectedServiceId}
         initialStylistId={selectedStylistId}
+      />
+
+      <ServicesBookModal
+        isOpen={isServiceMenuOpen}
+        onClose={() => setIsServiceMenuOpen(false)}
+        onBookService={openBooking}
       />
     </div>
   );

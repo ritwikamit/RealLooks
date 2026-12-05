@@ -86,7 +86,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
           {/* Theme Blue Cursive Tagline (No Box, readable over dark video) */}
           <p className="font-script text-3xl sm:text-4xl text-[#C9B5E0] drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)]">
-            Look Good, Feel Like Yourself
+            {SALON_INFO.tagline}
           </p>
 
           {/* Luxury Serif Headline with Rotating Animated Gold Word every 2s */}

@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { MapPin, Phone, Clock, Instagram, Facebook, Navigation, QrCode, ArrowUpRight } from 'lucide-react';
-import { SALON_INFO, buildWhatsAppUrl } from '../data/salonData';
+import { SALON_INFO, SALON_PHOTOS, buildWhatsAppUrl } from '../data/salonData';
 import { WhatsAppIcon } from './WhatsAppIcon';
 import { BlurReveal } from './BlurReveal';
 
@@ -28,14 +28,29 @@ export const LocationContactSection: React.FC = () => {
       </BlurReveal>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        {/* Left Column: Contact Info + Google Review QR */}
+        {/* Left Column: Storefront Photo + Contact Info + Google Review QR */}
         <div className="lg:col-span-5 flex flex-col gap-5">
-          <div className="glass-cream rounded-3xl p-6 sm:p-7 flex-1 flex flex-col justify-between gap-5">
-            <div className="space-y-4">
-              <h3 className="text-xl font-bold text-[#00105B]">
-                {SALON_INFO.name}
-              </h3>
+          {/* Salon Front Photo */}
+          <div className="relative rounded-3xl overflow-hidden shadow-md aspect-[4/3] border border-white/80">
+            <img
+              src={SALON_PHOTOS.frontMain}
+              alt="Real Looks Unisex Salon Storefront in Dani Bigha, Aurangabad"
+              className="w-full h-full object-cover"
+              loading="lazy"
+              decoding="async"
+            />
+            <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-[#00105B]/85 to-transparent text-[#FCF9EC]">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#C9B5E0]">
+                Our Entrance
+              </p>
+              <p className="text-sm font-bold">
+                Easy to spot near Vayuputra Fitness Club, Dani Bigha
+              </p>
+            </div>
+          </div>
 
+          <div className="glass-cream rounded-3xl p-6 flex-1 flex flex-col justify-between gap-4">
+            <div className="space-y-4">
               <div className="flex items-start gap-3">
                 <div className="w-9 h-9 rounded-xl bg-[#FCF9EC] flex items-center justify-center flex-shrink-0 shadow-xs">
                   <MapPin className="w-4 h-4 text-[#6061B6]" />
@@ -148,11 +163,11 @@ export const LocationContactSection: React.FC = () => {
         </div>
 
         {/* Right Column: Redesigned Map Card */}
-        <div className="lg:col-span-7 relative rounded-3xl overflow-hidden shadow-[0_16px_44px_rgba(0,16,91,0.1)] min-h-[280px] sm:min-h-[380px] bg-[#C9B5E0]/30 border border-white/80">
+        <div className="lg:col-span-7 relative rounded-3xl overflow-hidden shadow-[0_16px_44px_rgba(0,16,91,0.1)] min-h-[300px] sm:min-h-[420px] bg-[#C9B5E0]/30 border border-white/80">
           <iframe
             title="Real Looks Unisex Salon Location Map"
             src="https://www.google.com/maps?q=Q957%2BRR4,+near+Vayuputra+Fitness+Club,+Dani+Bigha,+Aurangabad,+Bihar+824101,+India&output=embed"
-            className="w-full h-full min-h-[280px] sm:min-h-[380px] border-0"
+            className="w-full h-full min-h-[300px] sm:min-h-[420px] border-0"
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
           />

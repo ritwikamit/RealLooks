@@ -1,20 +1,26 @@
 import React from 'react';
 import { MapPin, Phone, Clock, Instagram, Facebook, ArrowUpRight } from 'lucide-react';
-import { SALON_INFO, buildWhatsAppUrl } from '../data/salonData';
+import { SALON_INFO, SALON_PHOTOS, buildWhatsAppUrl } from '../data/salonData';
 import { PageView } from './Navbar';
 import { WhatsAppIcon } from './WhatsAppIcon';
 
 interface FooterProps {
   onNavigate?: (page: PageView) => void;
   onBookClick?: () => void;
+  onOpenServiceMenu?: () => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({ onNavigate, onBookClick }) => {
+export const Footer: React.FC<FooterProps> = ({
+  onNavigate,
+  onBookClick,
+  onOpenServiceMenu,
+}) => {
   return (
     <footer className="w-full px-4 sm:px-6 lg:px-8 pt-8 pb-24 lg:pb-10">
       <div className="relative max-w-7xl mx-auto rounded-3xl overflow-hidden text-[#FCF9EC] shadow-[0_24px_60px_rgba(0,16,91,0.18)]">
+        {/* New real ambience background photo */}
         <img
-          src="/images/salon-hero-interior.webp"
+          src={SALON_PHOTOS.footerBg}
           alt=""
           aria-hidden="true"
           decoding="async"
@@ -106,13 +112,13 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onBookClick }) => {
                   </button>
                 </li>
                 <li>
-                  <button type="button" onClick={() => onNavigate?.('services')} className="hover:text-[#C9B5E0] cursor-pointer">
-                    Services & Prices
+                  <button type="button" onClick={onOpenServiceMenu} className="hover:text-[#C9B5E0] cursor-pointer">
+                    Service Menu
                   </button>
                 </li>
                 <li>
                   <button type="button" onClick={() => onNavigate?.('gallery')} className="hover:text-[#C9B5E0] cursor-pointer">
-                    Cuts & Reels
+                    Cuts & Ambience
                   </button>
                 </li>
                 <li>
@@ -121,13 +127,13 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onBookClick }) => {
                   </button>
                 </li>
                 <li>
-                  <button type="button" onClick={() => onNavigate?.('store')} className="hover:text-[#C9B5E0] cursor-pointer">
-                    Care Shop
+                  <button type="button" onClick={() => onNavigate?.('about')} className="hover:text-[#C9B5E0] cursor-pointer">
+                    About Us
                   </button>
                 </li>
                 <li>
-                  <button type="button" onClick={() => onNavigate?.('about')} className="hover:text-[#C9B5E0] cursor-pointer">
-                    About Us
+                  <button type="button" onClick={() => onNavigate?.('contact')} className="hover:text-[#C9B5E0] cursor-pointer">
+                    Visit Us
                   </button>
                 </li>
               </ul>
@@ -187,7 +193,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onBookClick }) => {
           <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/70">
             <p>© {new Date().getFullYear()} Real Looks Unisex Salon, Aurangabad, Bihar.</p>
 
-            {/* Designed & Developed by AccustomLabs (redirects to 7766833773 WhatsApp) */}
+            {/* Designed & Developed by AccustomLabs */}
             <a
               href={`https://wa.me/917766833773?text=${encodeURIComponent('Hello AccustomLabs, I saw the Real Looks website and would like to enquire.')}`}
               target="_blank"

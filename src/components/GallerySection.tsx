@@ -1,39 +1,39 @@
 import React, { useState } from 'react';
 import { REEL_VIDEOS, GALLERY_ITEMS } from '../data/salonData';
 import { ReelVideoCard } from './ReelVideoCard';
+import { BlurReveal } from './BlurReveal';
 
 const FILTER_TABS = [
-  { id: 'all', label: 'All Cuts & Looks' },
-  { id: 'reels', label: 'Video Cuts' },
-  { id: 'hair', label: 'Hair' },
-  { id: 'grooming', label: 'Beard & Fade' },
-  { id: 'photos', label: 'Studio Photos' },
+  { id: 'all', label: 'All Cuts & Ambience' },
+  { id: 'reels', label: 'Video Cuts & Bridal' },
+  { id: 'ambience', label: 'Studio Ambience' },
+  { id: 'spaces', label: 'Makeup, Spa & Lounge' },
 ];
 
 export const GallerySection: React.FC = () => {
   const [filter, setFilter] = useState<string>('all');
 
-  const haircutReels = REEL_VIDEOS.filter((reel) => reel.id !== 'reel-feature');
+  const galleryReels = REEL_VIDEOS.filter((reel) => reel.id !== 'reel-feature');
 
-  const filteredReels = haircutReels.filter((reel) => {
-    if (filter === 'photos') return false;
-    if (filter === 'all' || filter === 'reels') return true;
-    return reel.category === filter;
+  const showReels = filter === 'all' || filter === 'reels';
+  const filteredPhotos = GALLERY_ITEMS.filter((item) => {
+    if (filter === 'reels') return false;
+    if (filter === 'all') return true;
+    if (filter === 'ambience') return item.category === 'ambience';
+    return item.category !== 'ambience';
   });
-
-  const showPhotos = filter === 'all' || filter === 'photos';
 
   return (
     <section id="gallery" className="py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto scroll-mt-20">
-      <div className="text-center max-w-2xl mx-auto mb-10">
+      <BlurReveal className="text-center max-w-2xl mx-auto mb-10">
         <p className="font-script text-3xl sm:text-4xl text-[#6061B6] mb-1">
-          Real people, real confidence
+          Real people, real spaces
         </p>
         <h2 className="text-3xl sm:text-4xl font-extrabold text-[#00105B] tracking-tight">
-          Real Cuts, Zero Filter
+          Cuts, Bridal & Studio Ambience
         </h2>
         <p className="mt-2.5 text-sm sm:text-base text-[#00105B]/70">
-          Watch our actual haircuts and styling clips. Videos play automatically as you scroll—tap the speaker icon to unmute.
+          Every clip and photograph below is from our actual studio in Dani Bigha. Videos play automatically when they come on screen.
         </p>
 
         <div className="flex flex-wrap justify-center gap-2 mt-6">
@@ -52,22 +52,22 @@ export const GallerySection: React.FC = () => {
             </button>
           ))}
         </div>
-      </div>
+      </BlurReveal>
 
-      {filteredReels.length > 0 && (
+      {showReels && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
-          {filteredReels.map((reel) => (
+          {galleryReels.map((reel) => (
             <ReelVideoCard key={reel.id} reel={reel} />
           ))}
         </div>
       )}
 
-      {showPhotos && (
+      {filteredPhotos.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {GALLERY_ITEMS.map((item) => (
+          {filteredPhotos.map((item) => (
             <article
               key={item.id}
-              className="relative rounded-2xl overflow-hidden shadow-[0_14px_34px_rgba(0,16,91,0.1)] h-72 group"
+              className="relative rounded-2xl overflow-hidden shadow-[0_14px_34px_rgba(0,16,91,0.1)] aspect-[4/3] group"
             >
               <img
                 src={item.imageUrl}
@@ -76,7 +76,7 @@ export const GallerySection: React.FC = () => {
                 loading="lazy"
                 decoding="async"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#00105B]/85 via-[#00105B]/25 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#00105B]/85 via-[#00105B]/20 to-transparent" />
               <div className="absolute bottom-3.5 left-3.5 right-3.5 text-[#FCF9EC]">
                 <span className="inline-block px-2.5 py-0.5 rounded-md bg-[#C9B5E0]/90 text-[#00105B] text-[10px] font-bold uppercase mb-1">
                   {item.categoryLabel}

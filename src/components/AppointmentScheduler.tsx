@@ -55,9 +55,9 @@ export const AppointmentScheduler: React.FC<AppointmentSchedulerProps> = ({
   });
 
   const buildBookingMessage = (booking: BookingRequest) =>
-    `Hello Real Looks Unisex Salon! I'd like to book an appointment:\n\n` +
+    `Hello Real Looks Unisex Salon! I'd like to enquire / book an appointment:\n\n` +
     `• Ref: ${booking.id}\n` +
-    `• Service: ${booking.serviceName} (₹${booking.servicePrice})\n` +
+    `• Service: ${booking.serviceName} (${booking.servicePrice ? `₹${booking.servicePrice}` : 'Enquire for Pricing'})\n` +
     `• Stylist: ${booking.stylistName}\n` +
     `• Date: ${booking.date}\n` +
     `• Time: ${booking.time}\n` +
@@ -166,7 +166,7 @@ export const AppointmentScheduler: React.FC<AppointmentSchedulerProps> = ({
           >
             {SERVICES.map((s) => (
               <option key={s.id} value={s.id}>
-                {s.name} — ₹{s.price} ({s.durationMinutes} min)
+                {s.name} — {s.priceLabel || 'Enquire for Pricing'} ({s.durationMinutes} min)
               </option>
             ))}
           </select>
