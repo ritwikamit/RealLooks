@@ -149,7 +149,7 @@ export const ServicesBookModal: React.FC<ServicesBookModalProps> = ({
 
   const renderPage = (page: BookPage, num: number, side: 'left' | 'right' | 'single') => (
     <div
-      className={`p-5 sm:p-8 flex flex-col justify-between min-h-[420px] sm:min-h-[470px] relative overflow-hidden ${
+      className={`p-5 sm:p-8 flex flex-col justify-between h-[450px] sm:h-[490px] relative overflow-hidden ${
         side === 'left'
           ? 'bg-gradient-to-r from-[#F4EED9] via-[#FCF9EC] to-[#EFE7CE] md:border-r md:border-[#00105B]/15'
           : side === 'right'

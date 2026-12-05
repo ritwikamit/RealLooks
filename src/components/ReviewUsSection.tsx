@@ -1,0 +1,333 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { Mic, MicOff, Sparkles, RefreshCw, ExternalLink, Printer, Trash2, Check } from 'lucide-react';
+import { SALON_INFO } from '../data/salonData';
+import {
+  ReviewLang,
+  generateRandomHumanReview,
+  devanagariToLatin,
+  mergeSpeechChunks,
+  copyToClipboardRobust,
+} from '../utils/reviewEngine';
+import { BlurReveal } from './BlurReveal';
+
+interface SpeechRecognitionInstance {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  onresult: ((e: { resultIndex: number; results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }> }) => void) | null;
+  onerror: (() => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+}
+
+export const ReviewUsSection: React.FC = () => {
+  const [lang, setLang] = useState<ReviewLang>('hi');
+  const [reviewText, setReviewText] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [isListening, setIsListening] = useState(false);
+  const [copiedNotice, setCopiedNotice] = useState(false);
+  const [showStandee, setShowStandee] = useState(false);
+
+  const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
+  const typewriterRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (typewriterRef.current) window.clearInterval(typewriterRef.current);
+      recognitionRef.current?.stop();
+    };
+  }, []);
+
+  const streamText = (fullText: string) => {
+    if (typewriterRef.current) window.clearInterval(typewriterRef.current);
+    const clean = fullText.toLowerCase();
+    let idx = 0;
+    setReviewText('');
+    typewriterRef.current = window.setInterval(() => {
+      idx += 2;
+      setReviewText(clean.slice(0, idx));
+      if (idx >= clean.length && typewriterRef.current) {
+        window.clearInterval(typewriterRef.current);
+        typewriterRef.current = null;
+      }
+    }, 12);
+  };
+
+  const callHybridReview = async (action: 'generate' | 'improve') => {
+    setIsLoading(true);
+    try {
+      const res = await fetch('/api/feedback/improve', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, lang, text: reviewText }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.text && !data.fallback) {
+          streamText(data.text);
+          return;
+        }
+      }
+    } catch {
+      // Fall back to offline procedural generator
+    } finally {
+      setIsLoading(false);
+    }
+    const offline =
+      action === 'improve' && reviewText.trim()
+        ? reviewText.trim().toLowerCase()
+        : generateRandomHumanReview(lang);
+    streamText(offline);
+  };
+
+  const toggleVoice = () => {
+    if (isListening) {
+      recognitionRef.current?.stop();
+      setIsListening(false);
+      return;
+    }
+
+    const win = window as unknown as {
+      SpeechRecognition?: new () => SpeechRecognitionInstance;
+      webkitSpeechRecognition?: new () => SpeechRecognitionInstance;
+    };
+    const SpeechRec = win.SpeechRecognition || win.webkitSpeechRecognition;
+    if (!SpeechRec) return;
+
+    const rec = new SpeechRec();
+    rec.lang = lang === 'hi' ? 'hi-IN' : 'en-IN';
+    rec.continuous = true;
+    rec.interimResults = false;
+
+    rec.onresult = (event) => {
+      let chunk = '';
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        if (event.results[i].isFinal) {
+          chunk += ' ' + event.results[i][0].transcript;
+        }
+      }
+      if (!chunk.trim()) return;
+      const latin = devanagariToLatin(chunk).toLowerCase();
+      setReviewText((prev) => mergeSpeechChunks(prev, latin).toLowerCase());
+    };
+
+    rec.onerror = () => setIsListening(false);
+    rec.onend = () => setIsListening(false);
+
+    recognitionRef.current = rec;
+    rec.start();
+    setIsListening(true);
+  };
+
+  const handlePostToGoogle = () => {
+    let finalCopy = reviewText.trim().toLowerCase();
+    if (!finalCopy) {
+      finalCopy = generateRandomHumanReview(lang);
+      setReviewText(finalCopy);
+    }
+    copyToClipboardRobust(finalCopy);
+    setCopiedNotice(true);
+    setTimeout(() => setCopiedNotice(false), 3500);
+    window.open(SALON_INFO.mapsUrl, '_blank', 'noopener,noreferrer');
+  };
+
+  const hasText = reviewText.trim().length > 0;
+  const speechSupported =
+    typeof window !== 'undefined' &&
+    ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window);
+
+  return (
+    <section id="review-us" className="py-12 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
+      <BlurReveal className="text-center max-w-2xl mx-auto mb-8">
+        <p className="font-script text-3xl sm:text-4xl text-[#6061B6] mb-1">
+          Your words help us grow
+        </p>
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-[#00105B] tracking-tight">
+          Share Your Real Looks Visit
+        </h1>
+        <p className="mt-2 text-sm sm:text-base text-[#00105B]/70">
+          Speak, write, or generate a quick note in your own words—one tap copies it and opens Google Maps.
+        </p>
+      </BlurReveal>
+
+      <div className="glass-cream rounded-3xl p-5 sm:p-8 space-y-5">
+        {/* Language Selector (Hinglish Default) */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="inline-flex rounded-xl bg-white/75 p-1 border border-[#00105B]/10">
+            <button
+              type="button"
+              onClick={() => setLang('hi')}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                lang === 'hi' ? 'bg-[#00105B] text-[#FCF9EC]' : 'text-[#00105B]/75'
+              }`}
+            >
+              Hinglish
+            </button>
+            <button
+              type="button"
+              onClick={() => setLang('en')}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                lang === 'en' ? 'bg-[#00105B] text-[#FCF9EC]' : 'text-[#00105B]/75'
+              }`}
+            >
+              English
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setShowStandee((s) => !s)}
+            className="btn btn-xs bg-white/80 hover:bg-[#C9B5E0]/50 text-[#00105B] border border-[#D4AF37]/60 rounded-lg font-bold"
+          >
+            <Printer className="w-3.5 h-3.5 text-[#6061B6]" />
+            <span>{showStandee ? 'Hide QR Standee' : 'Reception QR Standee'}</span>
+          </button>
+        </div>
+
+        {/* Review Textarea */}
+        <textarea
+          rows={4}
+          value={reviewText}
+          onChange={(e) => setReviewText(e.target.value.toLowerCase())}
+          placeholder={
+            lang === 'hi'
+              ? 'yaha type karein ya mic dabakar bolein (e.g. haircut aur staaf bohot badiya tha)..'
+              : 'write a quick line or tap voice type..'
+          }
+          className="textarea w-full bg-white/90 border border-[#00105B]/15 rounded-2xl text-sm text-[#00105B] p-4 leading-relaxed focus:outline-none focus:border-[#6061B6]"
+        />
+
+        {/* Contextual Action Buttons (Only Shown When Needed) */}
+        <div className="flex flex-wrap items-center gap-2.5">
+          {speechSupported && (
+            <button
+              type="button"
+              onClick={toggleVoice}
+              className={`btn btn-sm rounded-xl font-bold text-xs ${
+                isListening
+                  ? 'bg-red-600 hover:bg-red-700 text-white border-0'
+                  : 'bg-white/90 hover:bg-[#C9B5E0]/50 text-[#00105B] border border-[#00105B]/15'
+              }`}
+            >
+              {isListening ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5 text-[#6061B6]" />}
+              <span>{isListening ? 'Stop Mic' : 'Voice Type'}</span>
+            </button>
+          )}
+
+          {!hasText ? (
+            <button
+              type="button"
+              onClick={() => callHybridReview('generate')}
+              disabled={isLoading}
+              className="btn btn-sm bg-[#6061B6] hover:bg-[#5051a3] text-[#FCF9EC] font-bold text-xs rounded-xl glass-btn gold-border-btn px-4"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-[#D4AF37]" />
+              <span>{isLoading ? 'Writing...' : 'Generate Review'}</span>
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => callHybridReview('improve')}
+                disabled={isLoading}
+                className="btn btn-sm bg-[#C9B5E0]/75 hover:bg-[#C9B5E0] text-[#00105B] border-0 font-bold text-xs rounded-xl"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-[#6061B6]" />
+                <span>{isLoading ? 'Polishing...' : 'AI Polish'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => callHybridReview('generate')}
+                disabled={isLoading}
+                className="btn btn-sm bg-white/85 hover:bg-white text-[#00105B] border border-[#00105B]/15 font-bold text-xs rounded-xl"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>New Random</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setReviewText('')}
+                aria-label="Clear text"
+                className="btn btn-sm btn-square bg-white/85 hover:bg-red-50 text-[#00105B]/70 hover:text-red-600 border border-[#00105B]/15 rounded-xl"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+              </button>
+
+              <button
+                type="button"
+                onClick={handlePostToGoogle}
+                className="btn btn-sm ml-auto bg-[#00105B] hover:bg-[#6061B6] text-[#FCF9EC] font-bold text-xs rounded-xl glass-btn gold-border-btn px-5"
+              >
+                {copiedNotice ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-[#D4AF37]" />
+                    <span>Copied! Opening Google...</span>
+                  </>
+                ) : (
+                  <>
+                    <ExternalLink className="w-3.5 h-3.5 text-[#D4AF37]" />
+                    <span>Copy & Post on Google</span>
+                  </>
+                )}
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* Printable Reception Desk QR Standee */}
+      {showStandee && (
+        <div className="mt-8 space-y-4">
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="btn btn-sm bg-[#00105B] hover:bg-[#6061B6] text-[#FCF9EC] font-bold text-xs rounded-xl gold-border-btn px-5"
+            >
+              <Printer className="w-4 h-4 text-[#D4AF37]" />
+              <span>Print Reception Standee</span>
+            </button>
+          </div>
+
+          <div
+            id="printable-standee"
+            className="max-w-sm mx-auto rounded-3xl bg-[#FCF9EC] border-2 border-[#D4AF37] p-8 text-center shadow-2xl space-y-5"
+          >
+            <img
+              src="/images/logo.webp"
+              alt="Real Looks Unisex Salon"
+              className="h-20 w-auto mx-auto object-contain"
+            />
+            <div>
+              <p className="font-script text-3xl text-[#6061B6]">Look good • Feel good • Be you</p>
+              <h2 className="font-luxury text-2xl font-bold text-[#00105B] mt-1">
+                Loved Your Look Today?
+              </h2>
+              <p className="text-xs text-[#00105B]/75 mt-1">
+                Scan with your phone camera to share a quick review
+              </p>
+            </div>
+
+            <div className="w-52 h-52 mx-auto rounded-2xl bg-white p-3 border-2 border-[#D4AF37]/80 shadow-sm">
+              <img
+                src="/images/review-page-qr.png"
+                alt="Scan to open Real Looks Review page"
+                className="w-full h-full object-contain"
+              />
+            </div>
+
+            <div className="pt-2 border-t border-[#00105B]/10 text-[11px] font-bold text-[#00105B]/70">
+              <p>Real Looks Unisex Salon</p>
+              <p className="font-medium text-[#6061B6] mt-0.5">
+                Dani Bigha, near Vayuputra Fitness Club, Aurangabad
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+};

@@ -6,8 +6,8 @@ import { LoadingScreen } from './components/LoadingScreen';
 import { HeroSection } from './components/HeroSection';
 import { StudioVibeSection } from './components/StudioVibeSection';
 import { ReelVideoCard } from './components/ReelVideoCard';
-import { MastersSection } from './components/MastersSection';
 import { GallerySection } from './components/GallerySection';
+import { ReviewUsSection } from './components/ReviewUsSection';
 import { AboutSection } from './components/AboutSection';
 import { TestimonialsSection } from './components/TestimonialsSection';
 import { FAQSection } from './components/FAQSection';
@@ -23,9 +23,15 @@ import { BlurReveal } from './components/BlurReveal';
 import { REEL_VIDEOS, SALON_PHOTOS, SALON_INFO } from './data/salonData';
 
 export default function App() {
-  const [activePage, setActivePage] = useState<PageView>('home');
+  const initialPage = (): PageView => {
+    if (typeof window !== 'undefined') {
+      const p = new URLSearchParams(window.location.search).get('page');
+      if (p === 'review') return 'review';
+    }
+    return 'home';
+  };
+  const [activePage, setActivePage] = useState<PageView>(initialPage);
   const [selectedServiceId, setSelectedServiceId] = useState<string | null>(null);
-  const [selectedStylistId, setSelectedStylistId] = useState<string | null>(null);
   const [isBookingOpen, setIsBookingOpen] = useState(false);
   const [isServiceMenuOpen, setIsServiceMenuOpen] = useState(false);
 
@@ -69,11 +75,6 @@ export default function App() {
 
   const handleSelectService = (serviceId: string) => {
     setSelectedServiceId(serviceId);
-    setIsBookingOpen(true);
-  };
-
-  const handleSelectMaster = (stylistId: string) => {
-    setSelectedStylistId(stylistId);
     setIsBookingOpen(true);
   };
 
@@ -294,9 +295,9 @@ export default function App() {
           </div>
         )}
 
-        {activePage === 'masters' && (
+        {activePage === 'review' && (
           <div className="pt-6">
-            <MastersSection onSelectMaster={handleSelectMaster} />
+            <ReviewUsSection />
           </div>
         )}
 
@@ -332,7 +333,6 @@ export default function App() {
         isOpen={isBookingOpen}
         onClose={() => setIsBookingOpen(false)}
         initialServiceId={selectedServiceId}
-        initialStylistId={selectedStylistId}
       />
 
       <ServicesBookModal
