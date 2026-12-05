@@ -17,6 +17,8 @@ import { MobileStickyBar } from './components/MobileStickyBar';
 import { ScrollProgressButton } from './components/ScrollProgressButton';
 import { BookingModal } from './components/BookingModal';
 import { ServicesBookModal } from './components/ServicesBookModal';
+import { CookieBanner } from './components/CookieBanner';
+import { LegalPage } from './components/LegalPage';
 import { BlurReveal } from './components/BlurReveal';
 import { REEL_VIDEOS, SALON_PHOTOS, SALON_INFO } from './data/salonData';
 
@@ -32,7 +34,6 @@ export default function App() {
     (r) => r.id !== 'reel-feature' && r.id !== 'reel-bridal-1'
   ).slice(0, 3);
 
-  // Smooth desktop scrolling via Lenis (mobile keeps native momentum scroll)
   useEffect(() => {
     const isTouch =
       'ontouchstart' in window ||
@@ -111,7 +112,7 @@ export default function App() {
                           Bridal, HD & Airbrush Makeup
                         </h2>
                         <p className="text-sm sm:text-base text-[#00105B]/80 leading-relaxed mt-3">
-                          Wedding mornings can feel overwhelming—so we give you a calm, private makeup room where everything moves at your pace. From soft no-makeup looks to reception HD glam, saree draping, and hairdos, we make sure you still look like you, glowing from every angle.
+                          A calm, private makeup room where everything moves at your pace—from soft natural looks to reception HD glam and draping.
                         </p>
                       </BlurReveal>
 
@@ -136,16 +137,14 @@ export default function App() {
                         </div>
                       </div>
 
-                      <div className="flex flex-wrap gap-3 pt-1">
-                        <button
-                          type="button"
-                          onClick={() => handleSelectService('bridal-makeover')}
-                          className="btn bg-[#00105B] hover:bg-[#6061B6] text-[#FCF9EC] font-bold text-xs uppercase tracking-wider rounded-xl glass-btn gold-border-btn px-6"
-                        >
-                          <Sparkles className="w-4 h-4 text-[#D4AF37]" />
-                          <span>Enquire Bridal Trial</span>
-                        </button>
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleSelectService('bridal-makeover')}
+                        className="btn bg-[#00105B] hover:bg-[#6061B6] text-[#FCF9EC] font-bold text-xs uppercase tracking-wider rounded-xl glass-btn gold-border-btn px-6"
+                      >
+                        <Sparkles className="w-4 h-4 text-[#D4AF37]" />
+                        <span>Enquire Bridal Trial</span>
+                      </button>
                     </div>
 
                     <div className="lg:col-span-5 flex justify-center order-1 lg:order-2">
@@ -157,7 +156,7 @@ export default function App() {
             )}
 
             {/* 3 Featured Haircut Reels on Landing Page */}
-            <section className="py-14 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <section className="py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
                 <BlurReveal>
                   <p className="font-script text-3xl sm:text-4xl text-[#6061B6] mb-1">
@@ -166,9 +165,6 @@ export default function App() {
                   <h2 className="text-3xl sm:text-4xl font-extrabold text-[#00105B] tracking-tight">
                     Fresh From the Chair
                   </h2>
-                  <p className="mt-1.5 text-sm text-[#00105B]/70 max-w-xl">
-                    Real cuts from our chairs—unedited and natural. Videos play silently on loop; tap the speaker icon anytime for sound.
-                  </p>
                 </BlurReveal>
 
                 <button
@@ -187,10 +183,10 @@ export default function App() {
               </div>
             </section>
 
-            {/* Crew & Real Studio Spaces (Aligned Horizontally) */}
+            {/* Crew Spotlight Section */}
             <section className="py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
               <div className="glass-surface rounded-3xl p-6 sm:p-10">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center mb-8">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                   <div className="lg:col-span-6 rounded-2xl overflow-hidden aspect-[4/3] shadow-md border border-white/80">
                     <img
                       src={SALON_PHOTOS.crewMain}
@@ -209,7 +205,7 @@ export default function App() {
                         The People Behind Every Smile
                       </h2>
                       <p className="text-sm sm:text-base text-[#00105B]/80 leading-relaxed mt-3">
-                        A great salon isn’t just mirrors and lights—it’s the people who welcome you at the door, remember how you like your fade, and check in until you’re genuinely happy with what you see.
+                        Friendly stylists who remember how you like your fade and take the time to get every detail right.
                       </p>
                     </BlurReveal>
                     <button
@@ -222,43 +218,65 @@ export default function App() {
                     </button>
                   </div>
                 </div>
+              </div>
+            </section>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-                  <div className="rounded-2xl overflow-hidden aspect-[4/3] relative shadow-sm">
-                    <img
-                      src={SALON_PHOTOS.reception}
-                      alt="Real Looks Reception Desk"
-                      className="w-full h-full object-cover"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                    <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-[#00105B]/85 to-transparent text-[#FCF9EC]">
-                      <p className="text-xs font-bold">Warm Reception</p>
-                    </div>
+            {/* Separate Ambience Section on Landing Page */}
+            <section className="py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+                <BlurReveal>
+                  <p className="font-script text-3xl sm:text-4xl text-[#6061B6] mb-1">
+                    Calm, clean & welcoming
+                  </p>
+                  <h2 className="text-3xl sm:text-4xl font-extrabold text-[#00105B] tracking-tight">
+                    Our Studio Ambience
+                  </h2>
+                </BlurReveal>
+
+                <button
+                  type="button"
+                  onClick={() => handleNavigate('gallery')}
+                  className="btn btn-sm bg-[#C9B5E0]/75 hover:bg-[#C9B5E0] text-[#00105B] border-0 font-bold text-xs uppercase rounded-xl glass-btn px-5 self-start sm:self-auto"
+                >
+                  View Full Gallery
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                <div className="rounded-2xl overflow-hidden aspect-[4/3] relative shadow-sm">
+                  <img
+                    src={SALON_PHOTOS.reception}
+                    alt="Real Looks Reception Desk"
+                    className="w-full h-full object-cover"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <div className="absolute inset-x-0 bottom-0 p-3.5 bg-gradient-to-t from-[#00105B]/85 to-transparent text-[#FCF9EC]">
+                    <p className="text-xs font-bold">Warm Reception</p>
                   </div>
-                  <div className="rounded-2xl overflow-hidden aspect-[4/3] relative shadow-sm">
-                    <img
-                      src={SALON_PHOTOS.waiting}
-                      alt="Real Looks Waiting Lounge"
-                      className="w-full h-full object-cover"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                    <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-[#00105B]/85 to-transparent text-[#FCF9EC]">
-                      <p className="text-xs font-bold">Calm Waiting Lounge</p>
-                    </div>
+                </div>
+                <div className="rounded-2xl overflow-hidden aspect-[4/3] relative shadow-sm">
+                  <img
+                    src={SALON_PHOTOS.waiting}
+                    alt="Real Looks Waiting Lounge"
+                    className="w-full h-full object-cover"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <div className="absolute inset-x-0 bottom-0 p-3.5 bg-gradient-to-t from-[#00105B]/85 to-transparent text-[#FCF9EC]">
+                    <p className="text-xs font-bold">Calm Waiting Lounge</p>
                   </div>
-                  <div className="rounded-2xl overflow-hidden aspect-[4/3] relative shadow-sm">
-                    <img
-                      src={SALON_PHOTOS.haircare}
-                      alt="Real Looks Hair Wash & Spa Zone"
-                      className="w-full h-full object-cover"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                    <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-[#00105B]/85 to-transparent text-[#FCF9EC]">
-                      <p className="text-xs font-bold">Hair Care & Wash Zone</p>
-                    </div>
+                </div>
+                <div className="rounded-2xl overflow-hidden aspect-[4/3] relative shadow-sm">
+                  <img
+                    src={SALON_PHOTOS.haircare}
+                    alt="Real Looks Hair Wash & Spa Zone"
+                    className="w-full h-full object-cover"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <div className="absolute inset-x-0 bottom-0 p-3.5 bg-gradient-to-t from-[#00105B]/85 to-transparent text-[#FCF9EC]">
+                    <p className="text-xs font-bold">Hair Care & Wash Zone</p>
                   </div>
                 </div>
               </div>
@@ -284,7 +302,7 @@ export default function App() {
 
         {activePage === 'about' && (
           <div className="pt-6">
-            <AboutSection />
+            <AboutSection showBuildingSection />
             <FAQSection />
           </div>
         )}
@@ -295,6 +313,10 @@ export default function App() {
             <TestimonialsSection />
           </div>
         )}
+
+        {(activePage === 'privacy' || activePage === 'terms' || activePage === 'cookies') && (
+          <LegalPage type={activePage} onBack={() => handleNavigate('home')} />
+        )}
       </main>
 
       <Footer
@@ -304,6 +326,7 @@ export default function App() {
       />
       <MobileStickyBar onBookClick={openBooking} />
       <ScrollProgressButton />
+      <CookieBanner onOpenCookiesPolicy={() => handleNavigate('cookies')} />
 
       <BookingModal
         isOpen={isBookingOpen}

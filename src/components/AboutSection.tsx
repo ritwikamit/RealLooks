@@ -1,10 +1,14 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { ShieldCheck, Award, HeartHandshake, MapPin } from 'lucide-react';
+import { ShieldCheck, Award, HeartHandshake, MapPin, Navigation } from 'lucide-react';
 import { SALON_INFO, SALON_PHOTOS } from '../data/salonData';
 import { BlurReveal } from './BlurReveal';
 
-export const AboutSection: React.FC = () => {
+interface AboutSectionProps {
+  showBuildingSection?: boolean;
+}
+
+export const AboutSection: React.FC<AboutSectionProps> = ({ showBuildingSection = false }) => {
   return (
     <motion.section
       id="about"
@@ -12,7 +16,7 @@ export const AboutSection: React.FC = () => {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
       transition={{ duration: 0.5 }}
-      className="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto scroll-mt-20"
+      className="py-14 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto scroll-mt-20 space-y-10"
     >
       <div className="glass-cream rounded-3xl p-6 sm:p-10 lg:p-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
@@ -50,15 +54,11 @@ export const AboutSection: React.FC = () => {
               </p>
 
               <h2 className="text-3xl sm:text-4xl font-extrabold text-[#00105B] leading-tight mt-2">
-                Built Around Listening, Care & Honest Craft
+                Built Around Listening & Honest Craft
               </h2>
 
               <p className="text-sm sm:text-base text-[#00105B]/80 leading-relaxed mt-3">
-                At <strong>Real Looks Unisex Salon</strong>, we believe a great haircut or facial changes how you carry your whole day. Right near Vayuputra Fitness Club in Dani Bigha, Aurangabad, we bring together modern hairdressing, traditional beard craft, and gentle skin care for men and women.
-              </p>
-
-              <p className="text-sm text-[#00105B]/75 leading-relaxed mt-2">
-                We never guess or rush. Before a scissor touches your hair, we talk about your daily routine, how much time you like spending on styling, and what naturally suits your face—so your look still feels great weeks after you leave.
+                Right near Vayuputra Fitness Club in Dani Bigha, Aurangabad, we bring together modern hairdressing, beard craft, and gentle skin care—without the rush.
               </p>
             </BlurReveal>
 
@@ -67,7 +67,7 @@ export const AboutSection: React.FC = () => {
                 <HeartHandshake className="w-5 h-5 text-[#6061B6]" />
                 <h3 className="text-xs font-bold text-[#00105B]">We Listen First</h3>
                 <p className="text-[11px] text-[#00105B]/70 leading-relaxed">
-                  Every visit starts with a real conversation about your hair and comfort.
+                  Every visit begins with a quick chat about what suits you.
                 </p>
               </div>
 
@@ -75,15 +75,15 @@ export const AboutSection: React.FC = () => {
                 <ShieldCheck className="w-5 h-5 text-[#00105B]" />
                 <h3 className="text-xs font-bold text-[#00105B]">Sanitized Tools</h3>
                 <p className="text-[11px] text-[#00105B]/70 leading-relaxed">
-                  UV-cleaned scissors, fresh blades, and single-use neck wraps every time.
+                  UV-cleaned scissors, fresh blades, and clean wraps every time.
                 </p>
               </div>
 
               <div className="p-4 rounded-xl glass-surface space-y-1.5">
                 <Award className="w-5 h-5 text-[#6061B6]" />
-                <h3 className="text-xs font-bold text-[#00105B]">Genuine Products</h3>
+                <h3 className="text-xs font-bold text-[#00105B]">Genuine Brands</h3>
                 <p className="text-[11px] text-[#00105B]/70 leading-relaxed">
-                  L’Oréal, O3+, Kanpeki, Casmara, and formaldehyde-free hair care.
+                  L’Oréal, O3+, Kanpeki, Casmara, and formaldehyde-free care.
                 </p>
               </div>
             </div>
@@ -95,6 +95,44 @@ export const AboutSection: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* Separate Building Front2 Section on the About Page */}
+      {showBuildingSection && (
+        <div className="glass-surface rounded-3xl p-6 sm:p-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-5 flex justify-center">
+              <div className="rounded-2xl overflow-hidden shadow-md max-w-xs w-full aspect-[3/4] border border-white/80">
+                <img
+                  src={SALON_PHOTOS.frontLocation}
+                  alt="Real Looks Unisex Salon Building Exterior in Dani Bigha, Aurangabad"
+                  className="w-full h-full object-cover"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+            </div>
+
+            <div className="lg:col-span-7 space-y-4">
+              <p className="font-script text-3xl text-[#6061B6]">Easy to spot from the road</p>
+              <h3 className="text-2xl sm:text-3xl font-extrabold text-[#00105B]">
+                Finding Our Studio in Dani Bigha
+              </h3>
+              <p className="text-sm sm:text-base text-[#00105B]/80 leading-relaxed">
+                Look for our signboard right above Spykar and below Vayuputra Fitness Club in Dani Bigha, Aurangabad. Step up the stairs to a calm, air-conditioned space open every day from 9:00 AM to 9:00 PM.
+              </p>
+              <a
+                href={SALON_INFO.mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-sm bg-[#00105B] hover:bg-[#6061B6] text-[#FCF9EC] font-bold text-xs uppercase rounded-xl glass-btn gold-border-btn px-5"
+              >
+                <Navigation className="w-3.5 h-3.5 text-[#D4AF37]" />
+                <span>Get Directions</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
     </motion.section>
   );
 };

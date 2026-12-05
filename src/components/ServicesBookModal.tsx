@@ -18,7 +18,6 @@ interface BookPage {
   items: string[];
 }
 
-// Split any long section (>10 items) so every page fits cleanly without scrolling
 const BOOK_PAGES: BookPage[] = SERVICE_BOOK_CHAPTERS.flatMap((ch) => {
   if (ch.items.length <= 10) {
     return [
@@ -52,7 +51,6 @@ const BOOK_PAGES: BookPage[] = SERVICE_BOOK_CHAPTERS.flatMap((ch) => {
   ];
 });
 
-/** Synthesize a crisp paper page-turn sound via Web Audio API. */
 function playPageTurnSound(ctxRef: React.MutableRefObject<AudioContext | null>) {
   try {
     const AudioCtx =
@@ -63,7 +61,7 @@ function playPageTurnSound(ctxRef: React.MutableRefObject<AudioContext | null>) 
     const ctx = ctxRef.current;
     if (ctx.state === 'suspended') ctx.resume();
 
-    const duration = 0.16;
+    const duration = 0.17;
     const bufferSize = Math.floor(ctx.sampleRate * duration);
     const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
     const data = buffer.getChannelData(0);
@@ -90,7 +88,7 @@ function playPageTurnSound(ctxRef: React.MutableRefObject<AudioContext | null>) 
     gain.connect(ctx.destination);
     noise.start();
   } catch {
-    // Ignore audio errors if blocked
+    // Ignore audio errors
   }
 }
 
@@ -98,9 +96,8 @@ export const ServicesBookModal: React.FC<ServicesBookModalProps> = ({
   isOpen,
   onClose,
 }) => {
-  // Desktop shows 2-page spread; mobile shows 1 dedicated page at a time
   const [pageIndex, setPageIndex] = useState(0);
-  const [direction, setDirection] = useState<1 | -1>(1);
+  const [flipping, setFlipping] = useState<{ dir: 1 | -1; key: number } | null>(null);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [isDesktop, setIsDesktop] = useState(
     typeof window !== 'undefined' ? window.innerWidth >= 768 : true
@@ -133,10 +130,15 @@ export const ServicesBookModal: React.FC<ServicesBookModalProps> = ({
 
   const turnTo = (nextIdx: number, dir: 1 | -1) => {
     const clamped = Math.max(0, Math.min(maxIndex, nextIdx));
-    if (clamped === pageIndex) return;
-    setDirection(dir);
-    setPageIndex(clamped);
+    if (clamped === pageIndex || flipping) return;
     if (soundEnabled) playPageTurnSound(audioCtxRef);
+    setFlipping({ dir, key: Date.now() });
+    setTimeout(() => {
+      setPageIndex(clamped);
+    }, 220);
+    setTimeout(() => {
+      setFlipping(null);
+    }, 460);
   };
 
   const goNext = () => turnTo(pageIndex + step, 1);
@@ -147,31 +149,31 @@ export const ServicesBookModal: React.FC<ServicesBookModalProps> = ({
 
   const renderPage = (page: BookPage, num: number, side: 'left' | 'right' | 'single') => (
     <div
-      className={`p-5 sm:p-8 flex flex-col justify-between min-h-[430px] sm:min-h-[480px] relative overflow-hidden ${
+      className={`p-5 sm:p-8 flex flex-col justify-between min-h-[420px] sm:min-h-[470px] relative overflow-hidden ${
         side === 'left'
           ? 'bg-gradient-to-r from-[#F4EED9] via-[#FCF9EC] to-[#EFE7CE] md:border-r md:border-[#00105B]/15'
           : side === 'right'
           ? 'bg-gradient-to-l from-[#F4EED9] via-[#FCF9EC] to-[#EFE7CE]'
-          : 'bg-gradient-to-b from-[#FCF9EC] to-[#F4EED9]'
+          : 'bg-gradient-to-r from-[#EFE7CE] via-[#FCF9EC] to-[#F4EED9]'
       }`}
     >
       {/* Realistic middle book crease shadow */}
       {side === 'left' && (
         <div
-          className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[#00105B]/15 via-[#00105B]/5 to-transparent"
+          className="pointer-events-none absolute inset-y-0 right-0 w-9 bg-gradient-to-l from-[#00105B]/18 via-[#00105B]/6 to-transparent"
           aria-hidden="true"
         />
       )}
-      {side === 'right' && (
+      {(side === 'right' || side === 'single') && (
         <div
-          className="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-[#00105B]/15 via-[#00105B]/5 to-transparent"
+          className="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-[#00105B]/16 via-[#00105B]/5 to-transparent"
           aria-hidden="true"
         />
       )}
 
       <div className="relative z-10">
         <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-widest text-[#6061B6] mb-1.5">
-          <span>{page.partLabel ? `${page.partLabel}` : 'Real Looks Menu'}</span>
+          <span>{page.partLabel ? page.partLabel : 'Real Looks Menu'}</span>
           <span>Page {num}</span>
         </div>
 
@@ -232,7 +234,7 @@ export const ServicesBookModal: React.FC<ServicesBookModalProps> = ({
             onClick={(e) => e.stopPropagation()}
             className="relative w-full max-w-4xl rounded-3xl bg-[#00105B] border-2 border-[#D4AF37]/80 shadow-[0_28px_80px_rgba(0,0,0,0.5)] overflow-hidden"
           >
-            {/* Minimal Book Cover Header */}
+            {/* Minimal Book Header */}
             <div className="px-4 sm:px-6 py-3 bg-[#00105B] border-b border-[#D4AF37]/35 flex items-center justify-between">
               <h2 className="font-luxury text-lg sm:text-xl font-bold text-[#FCF9EC] tracking-wide">
                 Service Menu
@@ -261,68 +263,81 @@ export const ServicesBookModal: React.FC<ServicesBookModalProps> = ({
               </div>
             </div>
 
-            {/* Realistic Book Spread with Middle Crease & 3D Page Flip */}
+            {/* Book Body with Hinged Middle-Crease Page Turn */}
             <div
               className="p-3 sm:p-5 bg-gradient-to-b from-[#0a1a6b] to-[#00105B]"
-              style={{ perspective: '1800px' }}
+              style={{ perspective: '2000px' }}
             >
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={pageIndex}
-                  initial={{
-                    opacity: 0.35,
-                    rotateY: direction > 0 ? 32 : -32,
-                    scale: 0.98,
-                  }}
-                  animate={{ opacity: 1, rotateY: 0, scale: 1 }}
-                  exit={{
-                    opacity: 0.35,
-                    rotateY: direction > 0 ? -32 : 32,
-                    scale: 0.98,
-                  }}
-                  transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-                  style={{
-                    transformStyle: 'preserve-3d',
-                    transformOrigin: direction > 0 ? 'left center' : 'right center',
-                  }}
-                  className="relative grid grid-cols-1 md:grid-cols-2 rounded-2xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.45)] border border-[#D4AF37]/60 bg-[#FCF9EC]"
-                >
-                  {/* Center Book Spine Line on Desktop */}
-                  {isDesktop && (
-                    <div
-                      className="hidden md:block pointer-events-none absolute inset-y-0 left-1/2 -translate-x-1/2 w-[2px] bg-[#00105B]/20 z-20"
-                      aria-hidden="true"
-                    />
-                  )}
+              <div className="relative grid grid-cols-1 md:grid-cols-2 rounded-2xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.45)] border border-[#D4AF37]/60 bg-[#FCF9EC]">
+                {/* Center Book Spine Line */}
+                {isDesktop && (
+                  <div
+                    className="hidden md:block pointer-events-none absolute inset-y-0 left-1/2 -translate-x-1/2 w-[2px] bg-[#00105B]/25 z-20"
+                    aria-hidden="true"
+                  />
+                )}
 
-                  {leftPage &&
-                    renderPage(leftPage, pageIndex + 1, isDesktop ? 'left' : 'single')}
+                {leftPage &&
+                  renderPage(leftPage, pageIndex + 1, isDesktop ? 'left' : 'single')}
 
-                  {isDesktop &&
-                    (rightPage ? (
-                      renderPage(rightPage, pageIndex + 2, 'right')
-                    ) : (
-                      <div className="p-8 flex flex-col items-center justify-center text-center bg-gradient-to-l from-[#F4EED9] via-[#FCF9EC] to-[#EFE7CE] min-h-[480px]">
-                        <img
-                          src="/images/logo.webp"
-                          alt="Real Looks Unisex Salon"
-                          className="h-24 w-auto mb-3"
-                        />
-                        <p className="font-script text-3xl text-[#6061B6]">
-                          Look good • Feel good • Be you
-                        </p>
-                      </div>
-                    ))}
-                </motion.div>
-              </AnimatePresence>
+                {isDesktop &&
+                  (rightPage ? (
+                    renderPage(rightPage, pageIndex + 2, 'right')
+                  ) : (
+                    <div className="p-8 flex flex-col items-center justify-center text-center bg-gradient-to-l from-[#F4EED9] via-[#FCF9EC] to-[#EFE7CE] min-h-[470px]">
+                      <img
+                        src="/images/logo.webp"
+                        alt="Real Looks Unisex Salon"
+                        className="h-24 w-auto mb-3"
+                      />
+                      <p className="font-script text-3xl text-[#6061B6]">
+                        Look good • Feel good • Be you
+                      </p>
+                    </div>
+                  ))}
+
+                {/* Realistic Turning Page Sheet Hinged at Middle Crease (Desktop) or Left Spine (Mobile) */}
+                {flipping && (
+                  <motion.div
+                    key={flipping.key}
+                    initial={{ rotateY: 0 }}
+                    animate={{
+                      rotateY: isDesktop
+                        ? flipping.dir > 0
+                          ? -180
+                          : 180
+                        : flipping.dir > 0
+                        ? -115
+                        : 115,
+                      opacity: [1, 0.95, 0],
+                    }}
+                    transition={{ duration: 0.45, ease: [0.25, 0.8, 0.25, 1] }}
+                    style={{
+                      transformStyle: 'preserve-3d',
+                      transformOrigin: isDesktop
+                        ? flipping.dir > 0
+                          ? 'left center'
+                          : 'right center'
+                        : 'left center',
+                    }}
+                    className={`pointer-events-none absolute inset-y-0 z-30 bg-gradient-to-r from-[#EFE7CE] via-[#FCF9EC] to-[#F4EED9] shadow-[0_12px_40px_rgba(0,0,0,0.35)] border border-[#D4AF37]/40 ${
+                      isDesktop
+                        ? flipping.dir > 0
+                          ? 'left-1/2 right-0'
+                          : 'left-0 right-1/2'
+                        : 'inset-x-0'
+                    }`}
+                  />
+                )}
+              </div>
             </div>
 
-            {/* Clean Minimal Page Turn Bar */}
+            {/* Minimal Controls */}
             <div className="px-4 sm:px-6 py-3 bg-[#00105B] border-t border-[#D4AF37]/35 flex items-center justify-between">
               <button
                 type="button"
                 onClick={goPrev}
-                disabled={pageIndex === 0}
+                disabled={pageIndex === 0 || !!flipping}
                 className="btn btn-sm bg-white/12 hover:bg-white/25 disabled:opacity-35 text-[#FCF9EC] border border-white/20 rounded-xl"
               >
                 <ChevronLeft className="w-4 h-4" />
@@ -338,7 +353,7 @@ export const ServicesBookModal: React.FC<ServicesBookModalProps> = ({
               <button
                 type="button"
                 onClick={goNext}
-                disabled={pageIndex >= maxIndex}
+                disabled={pageIndex >= maxIndex || !!flipping}
                 className="btn btn-sm bg-white/12 hover:bg-white/25 disabled:opacity-35 text-[#FCF9EC] border border-white/20 rounded-xl"
               >
                 <span>Next</span>

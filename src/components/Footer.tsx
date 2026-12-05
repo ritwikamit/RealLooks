@@ -28,7 +28,7 @@ export const Footer: React.FC<FooterProps> = ({
           loading="lazy"
         />
         <div
-          className="absolute inset-0 z-0 bg-black/52"
+          className="absolute inset-0 z-0 bg-black/68"
           aria-hidden="true"
         />
 
@@ -190,8 +190,31 @@ export const Footer: React.FC<FooterProps> = ({
             </div>
           </div>
 
-          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/70">
-            <p>© {new Date().getFullYear()} Real Looks Unisex Salon, Aurangabad, Bihar.</p>
+          <div className="pt-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-white/75">
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5">
+              <p>© {new Date().getFullYear()} Real Looks Unisex Salon, Aurangabad.</p>
+              <button
+                type="button"
+                onClick={() => onNavigate?.('privacy')}
+                className="hover:text-[#C9B5E0] underline cursor-pointer"
+              >
+                Privacy Policy
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate?.('terms')}
+                className="hover:text-[#C9B5E0] underline cursor-pointer"
+              >
+                Terms & Conditions
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate?.('cookies')}
+                className="hover:text-[#C9B5E0] underline cursor-pointer"
+              >
+                Cookies Policy
+              </button>
+            </div>
 
             {/* Designed & Developed by AccustomLabs */}
             <a

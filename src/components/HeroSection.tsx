@@ -75,17 +75,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           transition={{ duration: 0.55, ease: 'easeOut' }}
           className="relative z-10 max-w-3xl w-full text-center flex flex-col items-center gap-4 sm:gap-5"
         >
-          {/* Separate Dedicated Space for 4.9 / 5.0 Google Rating */}
-          <a
-            href={SALON_INFO.mapsUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-md border border-[#D4AF37]/60 text-[#FCF9EC] text-xs font-bold tracking-wide shadow-sm transition-colors"
-          >
-            <CheckCircle2 className="w-3.5 h-3.5 text-[#D4AF37]" />
-            <span>4.9 out of 5.0 on Google</span>
-          </a>
-
           <p className="font-script text-3xl sm:text-4xl text-[#C9B5E0] drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)]">
             {SALON_INFO.tagline}
           </p>
@@ -127,7 +116,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </h1>
 
           <p className="text-sm sm:text-base text-[#FCF9EC]/92 max-w-xl leading-relaxed font-medium drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)]">
-            {SALON_INFO.heroSubtitle}
+            Clean cuts, beard craft, skin care & bridal makeup in Dani Bigha, Aurangabad.
           </p>
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 w-full sm:w-auto pt-1">
@@ -168,6 +157,17 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               <span>{SALON_INFO.hours}</span>
             </span>
           </div>
+
+          {/* Google Rating in its own space at the bottom of the hero */}
+          <a
+            href={SALON_INFO.mapsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-1 inline-flex items-center gap-2 px-4 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-md border border-[#D4AF37]/60 text-[#FCF9EC] text-xs font-bold tracking-wide shadow-sm transition-colors"
+          >
+            <CheckCircle2 className="w-3.5 h-3.5 text-[#D4AF37]" />
+            <span>4.9 out of 5.0 on Google</span>
+          </a>
         </motion.div>
       </div>
     </section>
