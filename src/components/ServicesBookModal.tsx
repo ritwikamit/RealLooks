@@ -133,12 +133,8 @@ export const ServicesBookModal: React.FC<ServicesBookModalProps> = ({
     if (clamped === pageIndex || flipping) return;
     if (soundEnabled) playPageTurnSound(audioCtxRef);
     setFlipping({ dir, key: Date.now() });
-    setTimeout(() => {
-      setPageIndex(clamped);
-    }, 220);
-    setTimeout(() => {
-      setFlipping(null);
-    }, 460);
+    setTimeout(() => setPageIndex(clamped), 150);
+    setTimeout(() => setFlipping(null), 340);
   };
 
   const goNext = () => turnTo(pageIndex + step, 1);
@@ -311,8 +307,9 @@ export const ServicesBookModal: React.FC<ServicesBookModalProps> = ({
                         : 115,
                       opacity: [1, 0.95, 0],
                     }}
-                    transition={{ duration: 0.45, ease: [0.25, 0.8, 0.25, 1] }}
+                    transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
                     style={{
+                      willChange: 'transform, opacity',
                       transformStyle: 'preserve-3d',
                       transformOrigin: isDesktop
                         ? flipping.dir > 0

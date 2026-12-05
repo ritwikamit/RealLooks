@@ -146,6 +146,10 @@
 }
 
 @media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
   body * {
     visibility: hidden;
   }
@@ -155,15 +159,13 @@
   }
   #printable-standee {
     position: fixed;
-    left: 0;
-    top: 0;
-    width: 100vw;
-    height: 100vh;
-    margin: 0;
-    padding: 2rem;
-    background: #FCF9EC !important;
+    inset: 0;
+    width: 210mm;
+    height: 297mm;
+    margin: auto;
+    padding: 0;
+    background: #ffffff !important;
     display: flex !important;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
   }

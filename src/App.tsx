@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import Lenis from 'lenis';
-import { Calendar, Sparkles } from 'lucide-react';
+import { Calendar, Heart } from 'lucide-react';
 import { Navbar, PageView } from './components/Navbar';
 import { LoadingScreen } from './components/LoadingScreen';
 import { HeroSection } from './components/HeroSection';
@@ -117,7 +117,7 @@ export default function App() {
                         </p>
                       </BlurReveal>
 
-                      <div className="grid grid-cols-2 gap-3 pt-1">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
                         <div className="rounded-2xl overflow-hidden aspect-[4/3] shadow-sm border border-white/70">
                           <img
                             src={SALON_PHOTOS.makeup1}
@@ -143,7 +143,7 @@ export default function App() {
                         onClick={() => handleSelectService('bridal-makeover')}
                         className="btn bg-[#00105B] hover:bg-[#6061B6] text-[#FCF9EC] font-bold text-xs uppercase tracking-wider rounded-xl glass-btn gold-border-btn px-6"
                       >
-                        <Sparkles className="w-4 h-4 text-[#D4AF37]" />
+                        <Heart className="w-4 h-4 text-[#D4AF37]" />
                         <span>Enquire Bridal Trial</span>
                       </button>
                     </div>

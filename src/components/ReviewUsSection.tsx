@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Mic, MicOff, Sparkles, RefreshCw, ExternalLink, Printer, Trash2, Check } from 'lucide-react';
+import { Mic, MicOff, Wand2, RefreshCw, ExternalLink, Printer, Trash2, Check } from 'lucide-react';
 import { SALON_INFO } from '../data/salonData';
 import {
   ReviewLang,
@@ -15,7 +15,7 @@ interface SpeechRecognitionInstance {
   continuous: boolean;
   interimResults: boolean;
   onresult: ((e: { resultIndex: number; results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }> }) => void) | null;
-  onerror: (() => void) | null;
+  onerror: ((e: { error?: string }) => void) | null;
   onend: (() => void) | null;
   start: () => void;
   stop: () => void;
@@ -24,6 +24,8 @@ interface SpeechRecognitionInstance {
 export const ReviewUsSection: React.FC = () => {
   const [lang, setLang] = useState<ReviewLang>('hi');
   const [reviewText, setReviewText] = useState('');
+  const [interimText, setInterimText] = useState('');
+  const [voiceError, setVoiceError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [copiedNotice, setCopiedNotice] = useState(false);
@@ -31,6 +33,11 @@ export const ReviewUsSection: React.FC = () => {
 
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
   const typewriterRef = useRef<number | null>(null);
+  const committedRef = useRef('');
+
+  useEffect(() => {
+    committedRef.current = reviewText;
+  }, [reviewText]);
 
   useEffect(() => {
     return () => {
@@ -43,6 +50,7 @@ export const ReviewUsSection: React.FC = () => {
     if (typewriterRef.current) window.clearInterval(typewriterRef.current);
     const clean = fullText.toLowerCase();
     let idx = 0;
+    setInterimText('');
     setReviewText('');
     typewriterRef.current = window.setInterval(() => {
       idx += 2;
@@ -56,6 +64,7 @@ export const ReviewUsSection: React.FC = () => {
 
   const callHybridReview = async (action: 'generate' | 'improve') => {
     setIsLoading(true);
+    setVoiceError('');
     try {
       const res = await fetch('/api/feedback/improve', {
         method: 'POST',
@@ -82,9 +91,11 @@ export const ReviewUsSection: React.FC = () => {
   };
 
   const toggleVoice = () => {
+    setVoiceError('');
     if (isListening) {
       recognitionRef.current?.stop();
       setIsListening(false);
+      setInterimText('');
       return;
     }
 
@@ -93,31 +104,62 @@ export const ReviewUsSection: React.FC = () => {
       webkitSpeechRecognition?: new () => SpeechRecognitionInstance;
     };
     const SpeechRec = win.SpeechRecognition || win.webkitSpeechRecognition;
-    if (!SpeechRec) return;
+    if (!SpeechRec) {
+      setVoiceError('Voice typing is supported in Chrome, Edge, or Safari.');
+      return;
+    }
 
-    const rec = new SpeechRec();
-    rec.lang = lang === 'hi' ? 'hi-IN' : 'en-IN';
-    rec.continuous = true;
-    rec.interimResults = false;
+    try {
+      const rec = new SpeechRec();
+      rec.lang = lang === 'hi' ? 'hi-IN' : 'en-IN';
+      rec.continuous = true;
+      rec.interimResults = true;
 
-    rec.onresult = (event) => {
-      let chunk = '';
-      for (let i = event.resultIndex; i < event.results.length; i++) {
-        if (event.results[i].isFinal) {
-          chunk += ' ' + event.results[i][0].transcript;
+      rec.onresult = (event) => {
+        let finalChunk = '';
+        let interimChunk = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalChunk += ' ' + transcript;
+          } else {
+            interimChunk += ' ' + transcript;
+          }
         }
-      }
-      if (!chunk.trim()) return;
-      const latin = devanagariToLatin(chunk).toLowerCase();
-      setReviewText((prev) => mergeSpeechChunks(prev, latin).toLowerCase());
-    };
 
-    rec.onerror = () => setIsListening(false);
-    rec.onend = () => setIsListening(false);
+        if (finalChunk.trim()) {
+          const latinFinal = devanagariToLatin(finalChunk).toLowerCase();
+          const merged = mergeSpeechChunks(committedRef.current, latinFinal).toLowerCase();
+          committedRef.current = merged;
+          setReviewText(merged);
+          setInterimText('');
+        } else if (interimChunk.trim()) {
+          setInterimText(devanagariToLatin(interimChunk).toLowerCase());
+        }
+      };
 
-    recognitionRef.current = rec;
-    rec.start();
-    setIsListening(true);
+      rec.onerror = (e) => {
+        setIsListening(false);
+        setInterimText('');
+        if (e?.error === 'not-allowed') {
+          setVoiceError('Microphone permission blocked. Please allow mic access.');
+        } else if (e?.error !== 'aborted') {
+          setVoiceError('Could not hear clearly. Please try again.');
+        }
+      };
+
+      rec.onend = () => {
+        setIsListening(false);
+        setInterimText('');
+      };
+
+      recognitionRef.current = rec;
+      rec.start();
+      setIsListening(true);
+    } catch {
+      setIsListening(false);
+      setVoiceError('Unable to start microphone on this device.');
+    }
   };
 
   const handlePostToGoogle = () => {
@@ -132,10 +174,10 @@ export const ReviewUsSection: React.FC = () => {
     window.open(SALON_INFO.mapsUrl, '_blank', 'noopener,noreferrer');
   };
 
+  const displayValue = interimText
+    ? `${reviewText}${reviewText ? ' ' : ''}${interimText}`
+    : reviewText;
   const hasText = reviewText.trim().length > 0;
-  const speechSupported =
-    typeof window !== 'undefined' &&
-    ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window);
 
   return (
     <section id="review-us" className="py-12 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
@@ -152,7 +194,6 @@ export const ReviewUsSection: React.FC = () => {
       </BlurReveal>
 
       <div className="glass-cream rounded-3xl p-5 sm:p-8 space-y-5">
-        {/* Language Selector (Hinglish Default) */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="inline-flex rounded-xl bg-white/75 p-1 border border-[#00105B]/10">
             <button
@@ -185,11 +226,13 @@ export const ReviewUsSection: React.FC = () => {
           </button>
         </div>
 
-        {/* Review Textarea */}
         <textarea
           rows={4}
-          value={reviewText}
-          onChange={(e) => setReviewText(e.target.value.toLowerCase())}
+          value={displayValue}
+          onChange={(e) => {
+            setInterimText('');
+            setReviewText(e.target.value.toLowerCase());
+          }}
           placeholder={
             lang === 'hi'
               ? 'yaha type karein ya mic dabakar bolein (e.g. haircut aur staaf bohot badiya tha)..'
@@ -198,22 +241,23 @@ export const ReviewUsSection: React.FC = () => {
           className="textarea w-full bg-white/90 border border-[#00105B]/15 rounded-2xl text-sm text-[#00105B] p-4 leading-relaxed focus:outline-none focus:border-[#6061B6]"
         />
 
-        {/* Contextual Action Buttons (Only Shown When Needed) */}
+        {voiceError && (
+          <p className="text-xs font-semibold text-red-600">{voiceError}</p>
+        )}
+
         <div className="flex flex-wrap items-center gap-2.5">
-          {speechSupported && (
-            <button
-              type="button"
-              onClick={toggleVoice}
-              className={`btn btn-sm rounded-xl font-bold text-xs ${
-                isListening
-                  ? 'bg-red-600 hover:bg-red-700 text-white border-0'
-                  : 'bg-white/90 hover:bg-[#C9B5E0]/50 text-[#00105B] border border-[#00105B]/15'
-              }`}
-            >
-              {isListening ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5 text-[#6061B6]" />}
-              <span>{isListening ? 'Stop Mic' : 'Voice Type'}</span>
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={toggleVoice}
+            className={`btn btn-sm rounded-xl font-bold text-xs ${
+              isListening
+                ? 'bg-red-600 hover:bg-red-700 text-white border-0 animate-pulse'
+                : 'bg-white/90 hover:bg-[#C9B5E0]/50 text-[#00105B] border border-[#00105B]/15'
+            }`}
+          >
+            {isListening ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5 text-[#6061B6]" />}
+            <span>{isListening ? 'Listening... Tap to Stop' : 'Voice Type'}</span>
+          </button>
 
           {!hasText ? (
             <button
@@ -222,7 +266,7 @@ export const ReviewUsSection: React.FC = () => {
               disabled={isLoading}
               className="btn btn-sm bg-[#6061B6] hover:bg-[#5051a3] text-[#FCF9EC] font-bold text-xs rounded-xl glass-btn gold-border-btn px-4"
             >
-              <Sparkles className="w-3.5 h-3.5 text-[#D4AF37]" />
+              <Wand2 className="w-3.5 h-3.5 text-[#D4AF37]" />
               <span>{isLoading ? 'Writing...' : 'Generate Review'}</span>
             </button>
           ) : (
@@ -233,7 +277,7 @@ export const ReviewUsSection: React.FC = () => {
                 disabled={isLoading}
                 className="btn btn-sm bg-[#C9B5E0]/75 hover:bg-[#C9B5E0] text-[#00105B] border-0 font-bold text-xs rounded-xl"
               >
-                <Sparkles className="w-3.5 h-3.5 text-[#6061B6]" />
+                <Wand2 className="w-3.5 h-3.5 text-[#6061B6]" />
                 <span>{isLoading ? 'Polishing...' : 'AI Polish'}</span>
               </button>
 
@@ -249,7 +293,10 @@ export const ReviewUsSection: React.FC = () => {
 
               <button
                 type="button"
-                onClick={() => setReviewText('')}
+                onClick={() => {
+                  setInterimText('');
+                  setReviewText('');
+                }}
                 aria-label="Clear text"
                 className="btn btn-sm btn-square bg-white/85 hover:bg-red-50 text-[#00105B]/70 hover:text-red-600 border border-[#00105B]/15 rounded-xl"
               >
@@ -278,7 +325,7 @@ export const ReviewUsSection: React.FC = () => {
         </div>
       </div>
 
-      {/* Printable Reception Desk QR Standee */}
+      {/* Printable Reception Desk QR Standee (Centered in A4 Page on Print) */}
       {showStandee && (
         <div className="mt-8 space-y-4">
           <div className="flex justify-end">
@@ -288,42 +335,41 @@ export const ReviewUsSection: React.FC = () => {
               className="btn btn-sm bg-[#00105B] hover:bg-[#6061B6] text-[#FCF9EC] font-bold text-xs rounded-xl gold-border-btn px-5"
             >
               <Printer className="w-4 h-4 text-[#D4AF37]" />
-              <span>Print Reception Standee</span>
+              <span>Print A4 Reception Standee</span>
             </button>
           </div>
 
-          <div
-            id="printable-standee"
-            className="max-w-sm mx-auto rounded-3xl bg-[#FCF9EC] border-2 border-[#D4AF37] p-8 text-center shadow-2xl space-y-5"
-          >
-            <img
-              src="/images/logo.webp"
-              alt="Real Looks Unisex Salon"
-              className="h-20 w-auto mx-auto object-contain"
-            />
-            <div>
-              <p className="font-script text-3xl text-[#6061B6]">Look good • Feel good • Be you</p>
-              <h2 className="font-luxury text-2xl font-bold text-[#00105B] mt-1">
-                Loved Your Look Today?
-              </h2>
-              <p className="text-xs text-[#00105B]/75 mt-1">
-                Scan with your phone camera to share a quick review
-              </p>
-            </div>
-
-            <div className="w-52 h-52 mx-auto rounded-2xl bg-white p-3 border-2 border-[#D4AF37]/80 shadow-sm">
+          <div id="printable-standee" className="flex items-center justify-center">
+            <div className="w-full max-w-sm rounded-3xl bg-[#FCF9EC] border-2 border-[#D4AF37] p-8 text-center shadow-2xl space-y-5">
               <img
-                src="/images/review-page-qr.png"
-                alt="Scan to open Real Looks Review page"
-                className="w-full h-full object-contain"
+                src="/images/logo.webp"
+                alt="Real Looks Unisex Salon"
+                className="h-20 w-auto mx-auto object-contain"
               />
-            </div>
+              <div>
+                <p className="font-script text-3xl text-[#6061B6]">Look good • Feel good • Be you</p>
+                <h2 className="font-luxury text-2xl font-bold text-[#00105B] mt-1">
+                  Loved Your Look Today?
+                </h2>
+                <p className="text-xs text-[#00105B]/75 mt-1">
+                  Scan with your phone camera to share a quick review
+                </p>
+              </div>
 
-            <div className="pt-2 border-t border-[#00105B]/10 text-[11px] font-bold text-[#00105B]/70">
-              <p>Real Looks Unisex Salon</p>
-              <p className="font-medium text-[#6061B6] mt-0.5">
-                Dani Bigha, near Vayuputra Fitness Club, Aurangabad
-              </p>
+              <div className="w-52 h-52 mx-auto rounded-2xl bg-white p-3 border-2 border-[#D4AF37]/80 shadow-sm">
+                <img
+                  src="/images/review-page-qr.webp"
+                  alt="Scan to open Real Looks Review page"
+                  className="w-full h-full object-contain"
+                />
+              </div>
+
+              <div className="pt-2 border-t border-[#00105B]/10 text-[11px] font-bold text-[#00105B]/70">
+                <p>Real Looks Unisex Salon</p>
+                <p className="font-medium text-[#6061B6] mt-0.5">
+                  Dani Bigha, near Vayuputra Fitness Club, Aurangabad
+                </p>
+              </div>
             </div>
           </div>
         </div>

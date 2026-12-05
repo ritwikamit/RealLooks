@@ -121,7 +121,7 @@ export const LocationContactSection: React.FC = () => {
           <div className="glass-surface rounded-3xl p-4 sm:p-5 flex items-center gap-3.5 sm:gap-4 border border-[#D4AF37]/45">
             <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-[#FCF9EC] p-1.5 border border-[#D4AF37]/60 flex-shrink-0 shadow-xs">
               <img
-                src="/images/google-review-qr.png"
+                src="/images/google-review-qr.webp"
                 alt="Scan QR to review Real Looks Unisex Salon on Google"
                 className="w-full h-full object-contain rounded-lg"
                 loading="lazy"

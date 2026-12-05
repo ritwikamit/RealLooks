@@ -13,10 +13,11 @@ export const BlurReveal: React.FC<BlurRevealProps> = ({
   delay = 0,
 }) => (
   <motion.div
-    initial={{ opacity: 0, filter: 'blur(10px)', y: 14 }}
+    initial={{ opacity: 0, filter: 'blur(4px)', y: 10 }}
     whileInView={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
-    viewport={{ once: false, amount: 0.2 }}
-    transition={{ duration: 0.55, delay, ease: 'easeOut' }}
+    viewport={{ once: false, amount: 0.15 }}
+    transition={{ duration: 0.4, delay, ease: 'easeOut' }}
+    style={{ willChange: 'transform, opacity' }}
     className={className}
   >
     {children}
