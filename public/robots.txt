@@ -34,4 +34,4 @@ Allow: /
 User-agent: Google-Extended
 Allow: /
 
-Sitemap: https://reallooks.vercel.app/sitemap.xml
+Sitemap: https://reallooks.in/sitemap.xml

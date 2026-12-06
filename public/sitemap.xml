@@ -1,47 +1,47 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://reallooks.vercel.app/</loc>
+    <loc>https://reallooks.in/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://reallooks.vercel.app/cuts</loc>
+    <loc>https://reallooks.in/cuts</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://reallooks.vercel.app/ambience</loc>
+    <loc>https://reallooks.in/ambience</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://reallooks.vercel.app/about</loc>
+    <loc>https://reallooks.in/about</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://reallooks.vercel.app/contact</loc>
+    <loc>https://reallooks.in/contact</loc>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://reallooks.vercel.app/review</loc>
+    <loc>https://reallooks.in/review</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://reallooks.vercel.app/privacy</loc>
+    <loc>https://reallooks.in/privacy</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://reallooks.vercel.app/terms</loc>
+    <loc>https://reallooks.in/terms</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://reallooks.vercel.app/cookies</loc>
+    <loc>https://reallooks.in/cookies</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
