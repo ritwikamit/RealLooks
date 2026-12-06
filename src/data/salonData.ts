@@ -16,7 +16,7 @@ export const SALON_INFO = {
   mapsUrl:
     'https://www.google.com/maps?mstk=AUtExfD4F9ZZiE0k4T_2W0zvD0HpLdf3hpv81M6OzL4sIvFDofwDcKXOkO8D162W8KZnMOf0WQio4X9xA23uLUlwQawLs0Uo1MM6IksH7pUQtXKUbL8AUa9mE_itVJ-MDgVNSXMTQ3De1Bkm7vtEr4XdxO4hGLAZxiyhnUcm5s1Ex-74V7c&hl=en&pvq=Cg0vZy8xMW52djc4eHhsShByZWFsIGxvb2tzIHNhbG9ugAEBkAEB&fvr=1&vet=10CAAQoqAOahcKEwiAkZPmq6aYAxUAAAAAHQAAAAAQBQ..i&cs=1&um=1&ie=UTF-8&fb=1&gl=in&sa=X&ftid=0x398cfd00337fc5f9:0xcd7844fc8aa4df7c',
   googleReviewUrl:
-    'https://www.google.com/search?q=real+look+salon+aurangabad+bihar&oq=real+look+salon+aurangabad+bihar&gs_lcrp=EgZjaHJvbWUqBwgAEAAYgAQyBwgAEAAYgAQyBwgBEAAYgAQyBwgCEAAYgAQyBwgDEAAYgAQyDQgEEC4YrwEYxwEYgAQyBwgFEAAYgAQyBggGEEUYPDIGCAcQRRg80gEIMzg1NmowajeoAgCwAgA&sourceid=chrome&source=chrome.ob&ie=UTF-8#sv=CAwSswIKBmxjbF9wdhKQAQoEbXN0axKHAUFVdEV4ZkN0ckpLbUF3ZHVCMGJaMU01a3FZc3FyMjR1ZUlXYXpuYlNZWUdDejJZQk5ic3l2WWlvaTZMVmx0MFQ4TU5xSlFwbGpLUG1HSEtfclJjME9iekxSaGs2SzVNd3h1SUUxM3JfT1BOb3FoRkg3YmxZNVZua1E3MGl6bHBFRjR5QnF5cxIlCgFxEiByZWFsIGxvb2sgc2Fsb24gYXVyYW5nYWJhZCBiaWhhchIICgJobBICZW4SUQoDcHZxEkpDZzB2Wnk4eE1XNTJkamM0ZUhoc1NpQnlaV0ZzSUd4dmIyc2djMkZzYjI0Z1lYVnlZVzVuWVdKaFpDQmlhV2hoY29BQkFaQUJBURoSbG9jYWwtcGxhY2Utdmlld2VyGAog183e0ww',
+    'https://www.google.com/search?q=Real+Looks+Unisex+Salon+Aurangabad+Bihar&ludocid=14805659626429013884#lrd=0x398cfd00337fc5f9:0xcd7844fc8aa4df7c,3,,,,',
   hours: 'Open every day • 9:00 AM – 9:00 PM',
   established: 'Aurangabad, Bihar',
 };

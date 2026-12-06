@@ -17,10 +17,12 @@
   <meta name="ICBM" content="24.752, 84.374" />
   <link rel="canonical" href="__SITE_URL__/" />
 
-  <!-- Favicon (white square background with Real Looks logo) -->
-  <link rel="icon" type="image/png" href="/favicon.png" />
-  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
-  <link rel="apple-touch-icon" href="/favicon.png" />
+  <!-- Favicon (multi-size PNG + ICO for browser & Google Search / GSC) -->
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="/favicon-192x192.png" />
   <link rel="preload" as="image" href="/images/logo.webp" fetchpriority="high" />
 
   <!-- Social Link Preview (Open Graph & Twitter) -->
@@ -31,8 +33,8 @@
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="en_IN" />
   <meta property="og:site_name" content="Real Looks Unisex Salon" />
-  <meta property="og:image" content="__SITE_URL__/og-preview.jpg" />
-  <meta property="og:image:secure_url" content="__SITE_URL__/og-preview.jpg" />
+  <meta property="og:image" content="__SITE_URL__/og-preview-v2.jpg" />
+  <meta property="og:image:secure_url" content="__SITE_URL__/og-preview-v2.jpg" />
   <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -42,7 +44,7 @@
   <meta name="twitter:title" content="Best Salon in Aurangabad, Bihar | Real Looks Unisex Salon" />
   <meta name="twitter:description"
     content="Look good • Feel good • Be you. Best unisex hair, skin, nails, spa & bridal studio in Dani Bigha, Aurangabad, Bihar." />
-  <meta name="twitter:image" content="__SITE_URL__/og-preview.jpg" />
+  <meta name="twitter:image" content="__SITE_URL__/og-preview-v2.jpg" />
   <meta name="theme-color" content="#FCF9EC" />
 
   <!-- Minimalistic + Luxury Serif + Cursive Fonts -->
@@ -61,7 +63,13 @@
       "description": "Real Looks Unisex Salon in Dani Bigha, Aurangabad, Bihar is a top-rated (4.9/5) unisex hair, skin, nail, spa, and bridal makeup studio.",
       "slogan": "Look good • Feel good • Be you",
       "url": "__SITE_URL__/",
-      "image": "__SITE_URL__/og-preview.jpg",
+      "image": "__SITE_URL__/og-preview-v2.jpg",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "__SITE_URL__/favicon-192x192.png",
+        "width": 192,
+        "height": 192
+      },
       "telephone": "+919296142113",
       "priceRange": "₹₹",
       "address": {

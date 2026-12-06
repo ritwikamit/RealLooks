@@ -1,65 +1,47 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://reallooks.vercel.app/</loc>
-    <lastmod>2026-12-06</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
-    <image:image>
-      <image:loc>https://reallooks.vercel.app/og-preview.jpg</image:loc>
-      <image:title>Real Looks Unisex Salon — Best Salon in Aurangabad, Bihar</image:title>
-    </image:image>
-    <image:image>
-      <image:loc>https://reallooks.vercel.app/images/salon/front/front-1.webp</image:loc>
-      <image:title>Real Looks Unisex Salon Storefront in Dani Bigha, Aurangabad</image:title>
-    </image:image>
   </url>
   <url>
     <loc>https://reallooks.vercel.app/cuts</loc>
-    <lastmod>2026-12-06</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://reallooks.vercel.app/ambience</loc>
-    <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://reallooks.vercel.app/about</loc>
-    <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://reallooks.vercel.app/contact</loc>
-    <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://reallooks.vercel.app/review</loc>
-    <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://reallooks.vercel.app/privacy</loc>
-    <lastmod>2026-12-06</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://reallooks.vercel.app/terms</loc>
-    <lastmod>2026-12-06</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://reallooks.vercel.app/cookies</loc>
-    <lastmod>2026-12-06</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
