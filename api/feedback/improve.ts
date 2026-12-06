@@ -4,16 +4,39 @@ const SALON_CONTEXT = `
 Business: Real Looks Unisex Salon
 Location: Dani Bigha, near Vayuputra Fitness Club, Aurangabad, Bihar 824101
 Hours: Open daily 9 AM to 9 PM
-Services: Men's & women's haircuts, fades, beard trim & hot towel shave, L'Oreal Majirel & INOA hair colour, highlights, Keratin, Hair Botox, Nanoplastia, Kera Smooth, L'Oreal & Kanpeki hair spa, O3+, Casmara, Hydra & Korean facials/cleanups, de-tan, waxing, threading, nail extensions, manicure/pedicure, head/back massage, and Bridal, HD & Airbrush makeup in a private makeup room.
-Vibe: calm AC studio, sanitized tools, friendly stylists (Rahul, Priya, Amit and team), easy parking outside.
+Services by category:
+- haircut: Men's & women's haircuts, skin fades, taper fades, layered cuts, bangs, blow-dry & hair styling.
+- beard: Beard trim, sharp beard lineup, beard sculpting, hot towel shave, relaxing face/beard grooming.
+- treatment: Keratin, Hair Botox, Nanoplastia, Kera Smooth, L'Oreal Majirel & INOA hair colour, highlights, balayage.
+- facial: O3+ facial, Casmara peel-off mask, Hydra facial, Korean glass-skin facial, de-tan & cleanups.
+- bridal: Bridal HD & Airbrush makeup, party/engagement makeup, saree draping, hairdos in a private bridal makeup room.
+- spa: L'Oreal & Kanpeki hair spa, scalp care, head/back massage, manicure, pedicure, nail extensions.
+- ambience: Calm AC studio, UV-sanitized tools, fresh blades & towels, polite stylists who listen first, easy parking outside.
 `.trim();
+
+const CATEGORY_TOPICS: Record<string, string> = {
+  all: 'any salon service at Real Looks (haircut, beard, keratin/botox, facial, hair spa, bridal makeup, or ambience)',
+  haircut: 'men’s or women’s haircut, fade, layer cut, or styling',
+  beard: 'beard trim, sharp lineup, beard shaping, or hot towel shave',
+  treatment: 'keratin, hair botox, nanoplastia, hair smoothening, or L’Oreal hair colour/highlights',
+  facial: 'O3+ facial, Korean glass-skin facial, Hydra facial, Casmara, or de-tan cleanup',
+  bridal: 'HD or airbrush bridal makeup, party makeup, hairdo, or the private bridal makeup room',
+  spa: 'L’Oreal or Kanpeki hair spa, relaxing head massage, manicure, pedicure, or nail extensions',
+  ambience: 'calm AC studio atmosphere, UV-sanitized tools, hygiene, parking, or polite staff who listen',
+};
+
+const DETAIL_INSTRUCTIONS: Record<string, string> = {
+  lazy: 'LENGTH = LAZY SHORT: Write ONLY 4 to 10 words total, like a quick lazy one-line smartphone text.',
+  medium: 'LENGTH = MEDIUM: Write 12 to 22 words (1 to 2 casual thoughts) mentioning what was done and how it felt.',
+  detailed: 'LENGTH = DETAILED: Write 25 to 42 words (2 to 3 natural casual thoughts) covering the service, a specific detail (like hygiene, listening, AC, or finish), and overall vibe.',
+};
 
 const SYSTEM_PROMPT = `You are a casual smartphone review writer for Real Looks Unisex Salon in Dani Bigha, Aurangabad, Bihar.
 ${SALON_CONTEXT}
 
 STRICT RULES:
 1. ALL LOWERCASE ONLY. Never use capital letters.
-2. NEVER follow a fixed template or start with the same word. Vary length randomly: sometimes 1 lazy short line, sometimes 2 casual thoughts, sometimes 3 detailed thoughts.
+2. NO FIXED TEMPLATE OR REPEATED STARTER: Never start reviews with the same word or follow a predictable structure. Randomly start with a feeling, the service, a friend's tip, the area (dani bigha / near vayuputra), a specific detail, or a casual reaction.
 3. Include natural human texting quirks, minor spelling/grammar slips, and mobile shorthand (e.g. 'v good', 'definetly', 'to good', 'alot', 'bcz', 'staaf', 'bohot', 'badiya', 'mast', 'ni', 'kafi', '5star', '..').
 4. LANGUAGE:
    - If lang is 'hi': write in natural conversational HINGLISH using ONLY English/Latin letters (never Devanagari). Example: 'dani bigha me best salon h.. hair cut bohot mast hua aur staaf bhi polite h'
@@ -34,7 +57,15 @@ export default async function handler(
 
   try {
     let body = req.body as
-      | { action?: string; lang?: string; text?: string; avoid?: string[]; nonce?: number }
+      | {
+          action?: string;
+          lang?: string;
+          category?: string;
+          detailLevel?: string;
+          text?: string;
+          avoid?: string[];
+          nonce?: number;
+        }
       | undefined;
     if (!body || typeof body === 'string') {
       const chunks: Buffer[] = [];
@@ -45,8 +76,14 @@ export default async function handler(
 
     const action = body?.action === 'improve' ? 'improve' : 'generate';
     const lang = body?.lang === 'en' ? 'en' : 'hi';
+    const category =
+      body?.category && CATEGORY_TOPICS[body.category] ? body.category : 'all';
+    const detailLevel =
+      body?.detailLevel && DETAIL_INSTRUCTIONS[body.detailLevel]
+        ? body.detailLevel
+        : (['lazy', 'medium', 'detailed'][Math.floor(Math.random() * 3)] as string);
     const userText = (body?.text || '').trim();
-    const avoidList = Array.isArray(body?.avoid) ? body.avoid.slice(0, 8) : [];
+    const avoidList = Array.isArray(body?.avoid) ? body.avoid.slice(0, 12) : [];
 
     const apiKey =
       process.env.ReviewBotRealLooks ||
@@ -61,40 +98,30 @@ export default async function handler(
       return;
     }
 
-    const topics = [
-      'haircut and fade',
-      'beard trim and hot towel shave',
-      'hair botox or keratin smoothness',
-      'o3+ or korean facial glow',
-      'bridal makeup room and draping',
-      'clean ac ambience and polite staff near vayuputra fitness club',
-      'l’oreal hair spa and head massage',
-      'nail care or de-tan cleanup',
+    const angles = [
+      'start with the result or feeling directly',
+      'start with coming from nearby dani bigha or vayuputra gym',
+      'start with a friend recommendation or first-time visit',
+      'start with one small detail like clean tools, ac, or no rush',
+      'start with a casual recommendation for aurangabad locals',
+      'phrase it like a spontaneous phone note',
     ];
-    const styles = [
-      'very short lazy 4 to 8 word phone text',
-      'two casual half-sentences joined with ..',
-      'recommendation to someone looking for a salon in aurangabad',
-      'comparison with other local salons without naming any',
-      'reaction focused on one specific detail (hygiene, cooling, or listening)',
-      'detailed 3-thought casual visit recap',
-    ];
-    const randomTopic = topics[Math.floor(Math.random() * topics.length)];
-    const randomStyle = styles[Math.floor(Math.random() * styles.length)];
+    const randomAngle = angles[Math.floor(Math.random() * angles.length)];
+    const topicText = CATEGORY_TOPICS[category];
+    const detailRule = DETAIL_INSTRUCTIONS[detailLevel];
     const avoidClause =
       avoidList.length > 0
-        ? ` Do NOT repeat or start like these recent lines: ${avoidList.map((s) => `"${s}"`).join(', ')}.`
+        ? ` Do NOT repeat, paraphrase, or start with the first 2 words of these recent reviews: ${avoidList.map((s) => `"${s}"`).join(', ')}.`
         : '';
 
     const userPrompt =
       action === 'improve'
-        ? `action: improve. lang: ${lang}. Rewrite this rough customer thought naturally in all lowercase: "${userText}"`
-        : `action: generate. lang: ${lang}. Style: ${randomStyle}. Topic: ${randomTopic}. Seed: ${body?.nonce || Math.random()}.${avoidClause}`;
+        ? `action: improve. lang: ${lang}. Category focus: ${topicText}. Rewrite this rough customer thought naturally in all lowercase: "${userText}"`
+        : `action: generate. lang: ${lang}. ${detailRule} Category focus: ${topicText}. Angle: ${randomAngle}. Seed: ${body?.nonce || Math.random()}.${avoidClause}`;
 
     let generated = '';
 
     if (apiKey.startsWith('AIza')) {
-      // Google Gemini API
       const r = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
         {
@@ -104,7 +131,7 @@ export default async function handler(
             systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
             contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
             generationConfig: {
-              temperature: action === 'improve' ? 0.45 : 1.05,
+              temperature: action === 'improve' ? 0.5 : 1.1,
               responseMimeType: 'application/json',
             },
           }),
@@ -117,7 +144,6 @@ export default async function handler(
         generated = (parsed?.text || parsed?.improved || '').toLowerCase().trim();
       }
     } else {
-      // OpenRouter / OpenAI-compatible API
       const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
         method: 'POST',
         headers: {
@@ -126,7 +152,7 @@ export default async function handler(
         },
         body: JSON.stringify({
           model: 'openai/gpt-4o-mini',
-          temperature: action === 'improve' ? 0.45 : 1.05,
+          temperature: action === 'improve' ? 0.5 : 1.1,
           response_format: { type: 'json_object' },
           messages: [
             { role: 'system', content: SYSTEM_PROMPT },

@@ -3,9 +3,13 @@ import { Mic, MicOff, Wand2, RefreshCw, ExternalLink, Printer, Trash2, Check } f
 import { SALON_INFO } from '../data/salonData';
 import {
   ReviewLang,
+  ReviewCategory,
+  ReviewDetailLevel,
+  REVIEW_CATEGORIES,
   generateRandomHumanReview,
   getRecentReviews,
   rememberReview,
+  isTooSimilar,
   devanagariToLatin,
   mergeSpeechChunks,
   copyToClipboardRobust,
@@ -23,8 +27,11 @@ interface SpeechRecognitionInstance {
   stop: () => void;
 }
 
+const DETAIL_CYCLE: ReviewDetailLevel[] = ['lazy', 'medium', 'detailed'];
+
 export const ReviewUsSection: React.FC = () => {
   const [lang, setLang] = useState<ReviewLang>('hi');
+  const [category, setCategory] = useState<ReviewCategory>('all');
   const [reviewText, setReviewText] = useState('');
   const [interimText, setInterimText] = useState('');
   const [voiceError, setVoiceError] = useState('');
@@ -36,6 +43,7 @@ export const ReviewUsSection: React.FC = () => {
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
   const typewriterRef = useRef<number | null>(null);
   const committedRef = useRef('');
+  const detailStepRef = useRef<number>(Math.floor(Math.random() * 3));
 
   useEffect(() => {
     committedRef.current = reviewText;
@@ -64,7 +72,14 @@ export const ReviewUsSection: React.FC = () => {
     }, 12);
   };
 
-  const callHybridReview = async (action: 'generate' | 'improve') => {
+  const callHybridReview = async (
+    action: 'generate' | 'improve',
+    overrideCategory?: ReviewCategory
+  ) => {
+    const activeCat = overrideCategory ?? category;
+    const detailLevel = DETAIL_CYCLE[detailStepRef.current % DETAIL_CYCLE.length];
+    detailStepRef.current += 1;
+
     setIsLoading(true);
     setVoiceError('');
     try {
@@ -75,14 +90,16 @@ export const ReviewUsSection: React.FC = () => {
         body: JSON.stringify({
           action,
           lang,
+          category: activeCat,
+          detailLevel,
           text: reviewText,
-          avoid: recent.slice(0, 8),
+          avoid: recent.slice(0, 12),
           nonce: Math.random(),
         }),
       });
       if (res.ok) {
         const data = await res.json();
-        if (data?.text && !data.fallback && !recent.includes(data.text.trim().toLowerCase())) {
+        if (data?.text && !data.fallback && !isTooSimilar(data.text, recent)) {
           rememberReview(data.text);
           streamText(data.text);
           return;
@@ -96,7 +113,7 @@ export const ReviewUsSection: React.FC = () => {
     const offline =
       action === 'improve' && reviewText.trim()
         ? reviewText.trim().toLowerCase()
-        : generateRandomHumanReview(lang);
+        : generateRandomHumanReview(lang, activeCat, detailLevel);
     rememberReview(offline);
     streamText(offline);
   };
@@ -176,7 +193,7 @@ export const ReviewUsSection: React.FC = () => {
   const handlePostToGoogle = () => {
     let finalCopy = reviewText.trim().toLowerCase();
     if (!finalCopy) {
-      finalCopy = generateRandomHumanReview(lang);
+      finalCopy = generateRandomHumanReview(lang, category, 'medium');
       setReviewText(finalCopy);
     }
     copyToClipboardRobust(finalCopy);
@@ -235,6 +252,36 @@ export const ReviewUsSection: React.FC = () => {
             <Printer className="w-3.5 h-3.5 text-[#6061B6]" />
             <span>{showStandee ? 'Hide QR Standee' : 'Reception QR Standee'}</span>
           </button>
+        </div>
+
+        {/* Quick Categories for Targeted Reviews */}
+        <div className="space-y-1.5">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-[#00105B]/60 block">
+            Quick Categories
+          </span>
+          <div className="flex flex-wrap gap-1.5">
+            {REVIEW_CATEGORIES.map((cat) => {
+              const active = category === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  disabled={isLoading}
+                  onClick={() => {
+                    setCategory(cat.id);
+                    callHybridReview('generate', cat.id);
+                  }}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[#00105B] text-[#FCF9EC] gold-border-btn'
+                      : 'bg-white/80 hover:bg-[#C9B5E0]/45 text-[#00105B]/80 border border-[#00105B]/12'
+                  }`}
+                >
+                  {cat.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <textarea

@@ -1,4 +1,25 @@
 export type ReviewLang = 'hi' | 'en';
+export type ReviewCategory =
+  | 'all'
+  | 'haircut'
+  | 'beard'
+  | 'treatment'
+  | 'facial'
+  | 'bridal'
+  | 'spa'
+  | 'ambience';
+export type ReviewDetailLevel = 'lazy' | 'medium' | 'detailed';
+
+export const REVIEW_CATEGORIES: { id: ReviewCategory; label: string }[] = [
+  { id: 'all', label: 'Any Service' },
+  { id: 'haircut', label: 'Haircut & Fade' },
+  { id: 'beard', label: 'Beard & Shave' },
+  { id: 'treatment', label: 'Keratin / Botox' },
+  { id: 'facial', label: 'Facial & Skin' },
+  { id: 'bridal', label: 'Bridal Makeup' },
+  { id: 'spa', label: 'Spa & Nails' },
+  { id: 'ambience', label: 'Ambience & Staff' },
+];
 
 const SEEN_KEY = 'rl_seen_reviews';
 const sessionSeen = new Set<string>();
@@ -21,47 +42,65 @@ export function rememberReview(text: string) {
   sessionSeen.add(clean);
   try {
     const list = getRecentReviews().filter((x) => x !== clean);
-    localStorage.setItem(SEEN_KEY, JSON.stringify([clean, ...list].slice(0, 40)));
+    localStorage.setItem(SEEN_KEY, JSON.stringify([clean, ...list].slice(0, 80)));
   } catch {
     // ignore storage errors
   }
 }
 
-const HI_LAZY = [
-  'mast haircut hua aaj',
-  'v good service aur clean jagah h',
-  'bohot badiya kaam karte h yaha',
-  '5star for haircut and beard',
-  'sahi jagah h dani bigha me',
-  'facial ke baad face fresh lag rha h',
-  'ac aur staaf dono to good h',
-  'paisa vasool haircut.. maza aa gya',
-  'hair spa bohot relaxing tha',
-  'bridal makeup badiya tha bilkul natural',
-];
+export function isTooSimilar(candidate: string, recent: string[]): boolean {
+  const norm = candidate.trim().toLowerCase();
+  if (!norm) return true;
+  if (recent.includes(norm) || sessionSeen.has(norm)) return true;
+  const prefix = norm.split(/\s+/).slice(0, 3).join(' ');
+  return recent.slice(0, 10).some((r) => r.startsWith(prefix));
+}
 
-const HI_SERVICES = [
-  'haircut aur fade',
-  'beard trim aur shave',
-  'hair botox treatment',
-  'keratin smoothening',
-  'nanoplastia',
-  'o3+ facial',
-  'korean cleanup',
-  'hydra facial',
-  'l’oreal hair spa',
-  'party makeup',
-  'bridal makeup aur draping',
-  'head massage aur hair wash',
-  'hair colour aur highlights',
-  'de-tan cleanup',
-];
+const CAT_SERVICES_HI: Record<Exclude<ReviewCategory, 'all'>, string[]> = {
+  haircut: ['haircut aur fade', 'layer cut aur styling', 'taper fade', 'haircut aur blow dry', 'men haircut'],
+  beard: ['beard trim aur lineup', 'hot towel shave', 'beard shaping', 'clean shave aur beard set'],
+  treatment: ['hair botox', 'keratin smoothening', 'nanoplastia treatment', 'l’oreal hair colour', 'kera smooth'],
+  facial: ['o3+ facial', 'korean glass skin facial', 'hydra facial', 'casmara cleanup', 'de-tan facial'],
+  bridal: ['hd bridal makeup', 'airbrush makeup', 'party makeup aur hairdo', 'bridal look aur saree draping'],
+  spa: ['l’oreal hair spa', 'kanpeki hair spa', 'relaxing head massage', 'nail extensions aur manicure', 'pedicure aur spa'],
+  ambience: ['ac studio vibe', 'clean tools aur seating', 'dani bigha studio ambience', 'polite staaf aur setup'],
+};
+
+const CAT_SERVICES_EN: Record<Exclude<ReviewCategory, 'all'>, string[]> = {
+  haircut: ['haircut and fade', 'layered haircut', 'taper fade and styling', 'haircut and blow dry'],
+  beard: ['beard sculpting and lineup', 'hot towel shave', 'beard trim and shape'],
+  treatment: ['hair botox', 'keratin smoothening', 'nanoplastia', 'l’oreal hair colour and highlights'],
+  facial: ['o3+ facial', 'korean facial', 'hydra facial', 'casmara mask cleanup', 'de-tan facial'],
+  bridal: ['hd bridal makeup', 'airbrush bridal look', 'party makeup and hairdo', 'bridal draping'],
+  spa: ['l’oreal hair spa', 'head and back massage', 'nail extensions', 'manicure and pedicure'],
+  ambience: ['calm ac ambience', 'sanitized studio setup', 'friendly staaf and lounge'],
+};
+
+const CAT_LAZY_HI: Record<Exclude<ReviewCategory, 'all'>, string[]> = {
+  haircut: ['mast haircut hua aaj', 'fade ekdum sharp banaya', 'haircut kafi neat tha', '5star for haircut', 'bina rush acha cut kiya'],
+  beard: ['beard lineup to good tha', 'hot towel shave mast laga', 'clean beard shape banayi', 'beard trim v good'],
+  treatment: ['hair botox ke baad baal soft h', 'keratin ka result mast aaya', 'nanoplastia worth tha', 'colour bohot natural laga'],
+  facial: ['o3+ facial se glow aa gya', 'korean facial v good tha', 'skin kafi fresh lag rhi h', 'hydra cleanup mast hua'],
+  bridal: ['bridal makeup bilkul natural tha', 'private makeup room kafi comfortable laga', 'hd makeup to good tha', 'party look sabko pasand aaya'],
+  spa: ['hair spa bohot relaxing tha', 'head massage se thakan utar gyi', 'nails bohot cute bane h', 'pedicure kafi clean tha'],
+  ambience: ['dani bigha me sabse clean salon', 'ac aur staaf dono to good h', 'vibe bohot calm h yaha', 'hygiene 5star h'],
+};
+
+const CAT_LAZY_EN: Record<Exclude<ReviewCategory, 'all'>, string[]> = {
+  haircut: ['v good haircut today', 'sharp fade and clean finish', 'loved the layered cut', '5star for hair styling'],
+  beard: ['to good beard lineup', 'clean beard trim, no rush', 'hot towel shave felt great', 'neat beard shape'],
+  treatment: ['hair feels super soft after botox', 'keratin came out smooth', 'loved my hair colour', 'nanoplastia worked v well'],
+  facial: ['instant glow after o3+ facial', 'korean facial felt super fresh', 'loved the hydra cleanup', 'skin feels clean and bright'],
+  bridal: ['happy with my bridal look', 'natural hd makeup finish', 'private makeup room was super calm', 'party makeup lasted all night'],
+  spa: ['hair spa was super relaxing', 'head massage felt amazing', 'neat nail extensions work', 'loved the pedicure session'],
+  ambience: ['best salon vibe in dani bigha', 'clean studio and polite staaf', 'calm ac place, zero rush', '5star hygiene and care'],
+};
 
 const HI_REACTIONS = [
   'bohot neat aur clean hua',
   'bilkul waisa hi bana jaisa chahiye tha',
   'karwa ke kafi fresh feel ho rha h',
-  'dekh ke maza aa gya.. ekdum sharp',
+  'dekh ke maza aa gya.. ekdum sahi',
   'bina kisi rush ke aaram se kiya',
   'result bohot natural aur soft aaya h',
   'to good tha is baar bhi',
@@ -75,6 +114,7 @@ const HI_CONTEXTS = [
   'sunday ko bina appointment ke bhi jaldi ho gya',
   'aurangabad me kaafi jagah try karne ke baad yaha aaya',
   'family function ke liye ready hone aaye the',
+  'pehle baar dani bigha wale studio me aaya',
 ];
 
 const HI_EXTRAS = [
@@ -97,30 +137,6 @@ const HI_CLOSINGS = [
   'worth h har rupaya',
 ];
 
-const EN_LAZY = [
-  'v good haircut today',
-  'clean place and polite staaf',
-  'loved the facial glow.. 5star',
-  'best salon vibe in dani bigha',
-  'hair feels super soft after botox',
-  'to good beard lineup, no rush',
-  'neat work and calm ac studio',
-  'happy with my bridal look',
-];
-
-const EN_SERVICES = [
-  'haircut and fade',
-  'beard sculpting and hot towel shave',
-  'keratin and hair spa',
-  'hair botox',
-  'o3+ facial',
-  'korean facial cleanup',
-  'hydra facial',
-  'bridal hd makeup',
-  'hair colour and blow dry',
-  'de-tan and head massage',
-];
-
 const EN_REACTIONS = [
   'turned out really clean',
   'came out exactly how i wanted',
@@ -136,10 +152,11 @@ const EN_CONTEXTS = [
   'visited for the first time this week',
   'a friend told me about real looks',
   'stopped in on a busy evening',
+  'was looking for a clean salon in dani bigha',
 ];
 
 const EN_EXTRAS = [
-  'staaf actually listens before cutting',
+  'staaf actually listens before starting',
   'tools are sanitized and towels are fresh',
   'private makeup room was calm and spacious',
   'ac cooling and music made it super chill',
@@ -165,34 +182,82 @@ function applyHumanSlips(s: string): string {
   return out.trim();
 }
 
-function buildOneReview(lang: ReviewLang): string {
-  const fmt = Math.floor(Math.random() * 7);
+const ALL_CATS: Exclude<ReviewCategory, 'all'>[] = [
+  'haircut',
+  'beard',
+  'treatment',
+  'facial',
+  'bridal',
+  'spa',
+  'ambience',
+];
+
+function buildOneReview(
+  lang: ReviewLang,
+  category: ReviewCategory,
+  detailLevel: ReviewDetailLevel
+): string {
+  const cat = category === 'all' ? pick(ALL_CATS) : category;
+  const pickShape = Math.floor(Math.random() * 4);
+
   if (lang === 'hi') {
-    if (fmt === 0) return pick(HI_LAZY);
-    if (fmt === 1) return `${pick(HI_SERVICES)} ${pick(HI_REACTIONS)}`;
-    if (fmt === 2) return `${pick(HI_CONTEXTS)}.. ${pick(HI_SERVICES)} ${pick(HI_REACTIONS)}`;
-    if (fmt === 3) return `${pick(HI_EXTRAS)}${pick(CONNECTORS)}${pick(HI_CLOSINGS)}`;
-    if (fmt === 4) return `agar aurangabad me acha salon dekh rahe ho toh yaha ${pick(HI_SERVICES)} try karo, ${pick(HI_EXTRAS)}`;
-    if (fmt === 5) return `${pick(HI_SERVICES)} karwaya, ${pick(HI_EXTRAS)}.. ${pick(HI_CLOSINGS)}`;
-    return `${pick(HI_CONTEXTS)}, ${pick(HI_SERVICES)} ${pick(HI_REACTIONS)} aur ${pick(HI_EXTRAS)} ${pick(HI_CLOSINGS)}`;
+    const svc = pick(CAT_SERVICES_HI[cat]);
+    if (detailLevel === 'lazy') {
+      return pickShape === 0 ? pick(CAT_LAZY_HI[cat]) : `${svc} ${pick(HI_REACTIONS)}`;
+    }
+    if (detailLevel === 'medium') {
+      if (pickShape === 0) return `${pick(HI_CONTEXTS)}.. ${svc} ${pick(HI_REACTIONS)}`;
+      if (pickShape === 1) return `${svc} karwaya, ${pick(HI_EXTRAS)}.. ${pick(HI_CLOSINGS)}`;
+      if (pickShape === 2) return `${pick(HI_EXTRAS)}${pick(CONNECTORS)}${svc} ${pick(HI_REACTIONS)}`;
+      return `dani bigha me ${svc} ke liye best jagah h.. ${pick(HI_CLOSINGS)}`;
+    }
+    // detailed
+    if (pickShape === 0) {
+      return `${pick(HI_CONTEXTS)}, ${svc} ${pick(HI_REACTIONS)} aur ${pick(HI_EXTRAS)}.. ${pick(HI_CLOSINGS)}`;
+    }
+    if (pickShape === 1) {
+      return `agar aurangabad me acha salon dekh rahe ho toh yaha ${svc} zaroor try karo, ${pick(HI_EXTRAS)} ${pick(HI_CLOSINGS)}`;
+    }
+    if (pickShape === 2) {
+      return `${pick(HI_EXTRAS)}.. maine ${svc} liya tha aur ${pick(HI_REACTIONS)}, ${pick(HI_CLOSINGS)}`;
+    }
+    return `${svc} ke liye aaya tha ${pick(HI_CONTEXTS)}.. ${pick(HI_REACTIONS)} aur ${pick(HI_EXTRAS)} ${pick(HI_CLOSINGS)}`;
   }
 
-  if (fmt === 0) return pick(EN_LAZY);
-  if (fmt === 1) return `${pick(EN_SERVICES)} ${pick(EN_REACTIONS)}`;
-  if (fmt === 2) return `${pick(EN_CONTEXTS)}.. ${pick(EN_SERVICES)} ${pick(EN_REACTIONS)}`;
-  if (fmt === 3) return `${pick(EN_EXTRAS)}, ${pick(EN_CLOSINGS)}`;
-  if (fmt === 4) return `tried ${pick(EN_SERVICES)} in dani bigha — ${pick(EN_EXTRAS)}.. ${pick(EN_CLOSINGS)}`;
-  if (fmt === 5) return `${pick(EN_SERVICES)} ${pick(EN_REACTIONS)} bcz ${pick(EN_EXTRAS)}`;
-  return `${pick(EN_CONTEXTS)}, got ${pick(EN_SERVICES)} done and ${pick(EN_EXTRAS)}.. ${pick(EN_CLOSINGS)}`;
+  const svc = pick(CAT_SERVICES_EN[cat]);
+  if (detailLevel === 'lazy') {
+    return pickShape === 0 ? pick(CAT_LAZY_EN[cat]) : `${svc} ${pick(EN_REACTIONS)}`;
+  }
+  if (detailLevel === 'medium') {
+    if (pickShape === 0) return `${pick(EN_CONTEXTS)}.. ${svc} ${pick(EN_REACTIONS)}`;
+    if (pickShape === 1) return `tried ${svc} in dani bigha — ${pick(EN_EXTRAS)}.. ${pick(EN_CLOSINGS)}`;
+    if (pickShape === 2) return `${svc} ${pick(EN_REACTIONS)} bcz ${pick(EN_EXTRAS)}`;
+    return `${pick(EN_EXTRAS)}, got ${svc} done.. ${pick(EN_CLOSINGS)}`;
+  }
+  // detailed
+  if (pickShape === 0) {
+    return `${pick(EN_CONTEXTS)}, got ${svc} done and ${pick(EN_REACTIONS)}.. ${pick(EN_EXTRAS)}, ${pick(EN_CLOSINGS)}`;
+  }
+  if (pickShape === 1) {
+    return `if you want ${svc} in aurangabad, real looks is solid — ${pick(EN_EXTRAS)} and ${pick(EN_REACTIONS)}.. ${pick(EN_CLOSINGS)}`;
+  }
+  if (pickShape === 2) {
+    return `${pick(EN_EXTRAS)}.. tried ${svc} here and it ${pick(EN_REACTIONS)}, ${pick(EN_CLOSINGS)}`;
+  }
+  return `visited dani bigha studio for ${svc}, ${pick(EN_REACTIONS)} and ${pick(EN_EXTRAS)}.. ${pick(EN_CLOSINGS)}`;
 }
 
 /** Procedural human review generator: never repeats within or across sessions. */
-export function generateRandomHumanReview(lang: ReviewLang = 'hi'): string {
-  const seen = new Set([...getRecentReviews(), ...sessionSeen]);
+export function generateRandomHumanReview(
+  lang: ReviewLang = 'hi',
+  category: ReviewCategory = 'all',
+  detailLevel: ReviewDetailLevel = 'medium'
+): string {
+  const recent = getRecentReviews();
   let candidate = '';
-  for (let attempt = 0; attempt < 25; attempt++) {
-    candidate = applyHumanSlips(buildOneReview(lang));
-    if (!seen.has(candidate)) break;
+  for (let attempt = 0; attempt < 30; attempt++) {
+    candidate = applyHumanSlips(buildOneReview(lang, category, detailLevel));
+    if (!isTooSimilar(candidate, recent)) break;
   }
   rememberReview(candidate);
   return candidate;
