@@ -113,6 +113,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 </AnimatePresence>
               </span>
             </span>
+            <span className="sr-only">
+              {' '}— Best Unisex Salon in Aurangabad, Bihar | Best Salon Near Me in Dani Bigha
+            </span>
           </h1>
 
           <p className="text-sm sm:text-base text-[#FCF9EC]/92 max-w-xl leading-relaxed font-medium drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)]">

@@ -22,15 +22,73 @@ import { LegalPage } from './components/LegalPage';
 import { BlurReveal } from './components/BlurReveal';
 import { REEL_VIDEOS, SALON_PHOTOS, SALON_INFO } from './data/salonData';
 
+const VALID_PAGES: PageView[] = [
+  'home',
+  'cuts',
+  'ambience',
+  'review',
+  'about',
+  'contact',
+  'privacy',
+  'terms',
+  'cookies',
+];
+
+const PAGE_META: Record<PageView, { title: string; description: string }> = {
+  home: {
+    title: 'Best Salon in Aurangabad, Bihar | Real Looks Unisex Salon — Best Salon Near Me',
+    description:
+      'Real Looks Unisex Salon is the best salon in Aurangabad, Bihar (4.9★ on Google) in Dani Bigha near Vayuputra Fitness Club. Best salon near me for haircuts, Keratin, Hair Botox, Korean facials, and HD bridal makeup.',
+  },
+  cuts: {
+    title: 'Haircuts, Fades & Bridal Reels | Best Salon in Aurangabad, Bihar — Real Looks',
+    description:
+      'Watch real haircut, beard fade, Keratin, Hair Botox, and HD bridal makeup transformations from Real Looks Unisex Salon — the best salon in Aurangabad, Bihar.',
+  },
+  ambience: {
+    title: 'Salon Studio & Bridal Room Photos | Best Salon Near Me in Aurangabad — Real Looks',
+    description:
+      'Tour Real Looks Unisex Salon in Dani Bigha, Aurangabad, Bihar: styling floor, private bridal makeup room, hair wash zone, and waiting lounge.',
+  },
+  review: {
+    title: 'Review Real Looks Unisex Salon | Best Salon in Aurangabad, Bihar',
+    description:
+      'Share your visit at Real Looks Unisex Salon in Dani Bigha, Aurangabad, Bihar — rated 4.9/5 on Google as the best salon near me.',
+  },
+  about: {
+    title: 'About Real Looks Unisex Salon | Best Salon in Aurangabad, Bihar',
+    description:
+      'Meet the team behind Real Looks Unisex Salon in Dani Bigha, Aurangabad, Bihar. Sanitized tools, genuine L’Oréal & O3+ brands, and 4.9★ care.',
+  },
+  contact: {
+    title: 'Visit & Book Appointment | Best Salon Near Me in Aurangabad, Bihar — Real Looks',
+    description:
+      'Find Real Looks Unisex Salon in Dani Bigha near Vayuputra Fitness Club, Aurangabad, Bihar 824101. Open daily 9 AM – 9 PM. Book your chair today.',
+  },
+  privacy: {
+    title: 'Privacy Policy | Real Looks Unisex Salon — Best Salon in Aurangabad, Bihar',
+    description: 'Privacy Policy for Real Looks Unisex Salon in Dani Bigha, Aurangabad, Bihar.',
+  },
+  terms: {
+    title: 'Terms & Conditions | Real Looks Unisex Salon — Best Salon in Aurangabad, Bihar',
+    description: 'Terms and Conditions for appointments and services at Real Looks Unisex Salon, Aurangabad, Bihar.',
+  },
+  cookies: {
+    title: 'Cookies Policy | Real Looks Unisex Salon — Best Salon in Aurangabad, Bihar',
+    description: 'Cookies Policy for Real Looks Unisex Salon in Dani Bigha, Aurangabad, Bihar.',
+  },
+};
+
+const pageFromLocation = (): PageView => {
+  if (typeof window === 'undefined') return 'home';
+  const queryPage = new URLSearchParams(window.location.search).get('page') as PageView | null;
+  if (queryPage && VALID_PAGES.includes(queryPage)) return queryPage;
+  const segment = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase() as PageView;
+  return VALID_PAGES.includes(segment) ? segment : 'home';
+};
+
 export default function App() {
-  const initialPage = (): PageView => {
-    if (typeof window !== 'undefined') {
-      const p = new URLSearchParams(window.location.search).get('page');
-      if (p === 'review') return 'review';
-    }
-    return 'home';
-  };
-  const [activePage, setActivePage] = useState<PageView>(initialPage);
+  const [activePage, setActivePage] = useState<PageView>(pageFromLocation);
   const [selectedServiceId, setSelectedServiceId] = useState<string | null>(null);
   const [isBookingOpen, setIsBookingOpen] = useState(false);
   const [isServiceMenuOpen, setIsServiceMenuOpen] = useState(false);
@@ -66,8 +124,36 @@ export default function App() {
     };
   }, []);
 
+  useEffect(() => {
+    const onPopState = () => setActivePage(pageFromLocation());
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  useEffect(() => {
+    const meta = PAGE_META[activePage];
+    document.title = meta.title;
+    const setMeta = (selector: string, content: string) => {
+      document.querySelector(selector)?.setAttribute('content', content);
+    };
+    setMeta('meta[name="description"]', meta.description);
+    setMeta('meta[property="og:title"]', meta.title);
+    setMeta('meta[property="og:description"]', meta.description);
+    setMeta('meta[name="twitter:title"]', meta.title);
+    setMeta('meta[name="twitter:description"]', meta.description);
+    const canonical = document.querySelector('link[rel="canonical"]');
+    if (canonical) {
+      const path = activePage === 'home' ? '/' : `/${activePage}`;
+      canonical.setAttribute('href', `${window.location.origin}${path}`);
+    }
+  }, [activePage]);
+
   const handleNavigate = (page: PageView) => {
     setActivePage(page);
+    const nextPath = page === 'home' ? '/' : `/${page}`;
+    if (window.location.pathname !== nextPath || window.location.search) {
+      window.history.pushState(null, '', nextPath);
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -316,7 +402,7 @@ export default function App() {
 
         {activePage === 'contact' && (
           <div className="pt-6">
-            <LocationContactSection />
+            <LocationContactSection isStandalonePage />
             <TestimonialsSection />
           </div>
         )}

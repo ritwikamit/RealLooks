@@ -5,7 +5,13 @@ import { SALON_INFO, SALON_PHOTOS, buildWhatsAppUrl } from '../data/salonData';
 import { WhatsAppIcon } from './WhatsAppIcon';
 import { BlurReveal } from './BlurReveal';
 
-export const LocationContactSection: React.FC = () => {
+interface LocationContactSectionProps {
+  isStandalonePage?: boolean;
+}
+
+export const LocationContactSection: React.FC<LocationContactSectionProps> = ({
+  isStandalonePage = false,
+}) => {
   return (
     <motion.section
       id="contact"
@@ -19,9 +25,16 @@ export const LocationContactSection: React.FC = () => {
         <p className="font-script text-3xl sm:text-4xl text-[#6061B6] mb-1">
           Come say hello
         </p>
-        <h2 className="text-3xl sm:text-4xl font-extrabold text-[#00105B] tracking-tight">
-          Find Us & Share Your Visit
-        </h2>
+        {isStandalonePage ? (
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-[#00105B] tracking-tight">
+            Find Us & Share Your Visit
+            <span className="sr-only"> — Best Salon Near Me in Dani Bigha, Aurangabad, Bihar</span>
+          </h1>
+        ) : (
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-[#00105B] tracking-tight">
+            Find Us & Share Your Visit
+          </h2>
+        )}
         <p className="mt-2 text-sm sm:text-base text-[#00105B]/70">
           Right in Dani Bigha near Vayuputra Fitness Club, with easy parking outside.
         </p>

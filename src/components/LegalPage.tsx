@@ -88,6 +88,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({ type, onBack }) => {
           <p className="font-script text-3xl text-[#6061B6]">Real Looks Unisex Salon</p>
           <h1 className="text-3xl sm:text-4xl font-extrabold text-[#00105B] mt-1">
             {doc.title}
+            <span className="sr-only"> — Real Looks Unisex Salon, Best Salon in Aurangabad, Bihar</span>
           </h1>
           <p className="text-sm text-[#00105B]/70 mt-1">{doc.subtitle}</p>
         </div>

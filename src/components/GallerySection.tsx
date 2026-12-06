@@ -41,9 +41,10 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ mode }) => {
         <p className="font-script text-3xl sm:text-4xl text-[#6061B6] mb-1">
           {mode === 'cuts' ? 'Real people, real confidence' : 'Calm, clean & welcoming'}
         </p>
-        <h2 className="text-3xl sm:text-4xl font-extrabold text-[#00105B] tracking-tight">
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-[#00105B] tracking-tight">
           {mode === 'cuts' ? 'Cuts, Fades & Bridal Reels' : 'Our Studio Ambience'}
-        </h2>
+          <span className="sr-only"> — Best Salon in Aurangabad, Bihar</span>
+        </h1>
         <p className="mt-2.5 text-sm sm:text-base text-[#00105B]/70">
           {mode === 'cuts'
             ? 'Every clip is from our actual chairs in Dani Bigha. Videos play automatically when they come on screen.'

@@ -53,9 +53,16 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ showBuildingSection 
                 {SALON_INFO.tagline}
               </p>
 
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#00105B] leading-tight mt-2">
-                Built Around Listening & Honest Craft
-              </h2>
+              {showBuildingSection ? (
+                <h1 className="text-3xl sm:text-4xl font-extrabold text-[#00105B] leading-tight mt-2">
+                  Built Around Listening & Honest Craft
+                  <span className="sr-only"> — Best Unisex Salon in Aurangabad, Bihar</span>
+                </h1>
+              ) : (
+                <h2 className="text-3xl sm:text-4xl font-extrabold text-[#00105B] leading-tight mt-2">
+                  Built Around Listening & Honest Craft
+                </h2>
+              )}
 
               <p className="text-sm sm:text-base text-[#00105B]/80 leading-relaxed mt-3">
                 Right near Vayuputra Fitness Club in Dani Bigha, Aurangabad, we bring together modern hairdressing, beard craft, and gentle skin care—without the rush.
