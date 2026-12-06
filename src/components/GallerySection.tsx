@@ -91,9 +91,6 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ mode }) => {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#00105B]/85 via-[#00105B]/20 to-transparent" />
               <div className="absolute bottom-3.5 left-3.5 right-3.5 text-[#FCF9EC]">
-                <span className="inline-block px-2.5 py-0.5 rounded-md bg-[#C9B5E0]/90 text-[#00105B] text-[10px] font-bold uppercase mb-1">
-                  {item.categoryLabel}
-                </span>
                 <h3 className="text-sm font-bold">{item.title}</h3>
                 {item.description && (
                   <p className="text-xs text-[#FCF9EC]/80 mt-0.5 line-clamp-1">

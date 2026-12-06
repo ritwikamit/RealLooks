@@ -561,14 +561,6 @@ export const REVIEWS: ReviewItem[] = [
 
 export const GALLERY_ITEMS: GalleryItem[] = [
   {
-    id: 'amb-12',
-    title: 'Main Styling Floor',
-    category: 'ambience',
-    categoryLabel: 'Ambience',
-    imageUrl: '/images/salon/ambience/ambience-12.webp',
-    description: 'Bright, mirror-lined stations built for unhurried grooming.',
-  },
-  {
     id: 'amb-13',
     title: 'Salon Interior Lounge',
     category: 'ambience',
@@ -687,14 +679,6 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     categoryLabel: 'Ambience',
     imageUrl: '/images/salon/ambience/ambience-8.webp',
     description: 'Where self-care feels personal and unhurried.',
-  },
-  {
-    id: 'amb-9',
-    title: 'Clean Tool & Care Station',
-    category: 'ambience',
-    categoryLabel: 'Ambience',
-    imageUrl: '/images/salon/ambience/ambience-9.webp',
-    description: 'Genuine L’Oréal, O3+, Kanpeki, and Casmara care.',
   },
   {
     id: 'amb-10',
