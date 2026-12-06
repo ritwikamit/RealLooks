@@ -97,7 +97,12 @@ export const ServicesBookModal: React.FC<ServicesBookModalProps> = ({
   onClose,
 }) => {
   const [pageIndex, setPageIndex] = useState(0);
-  const [flipping, setFlipping] = useState<{ dir: 1 | -1; key: number } | null>(null);
+  const [flipping, setFlipping] = useState<{
+    fromIdx: number;
+    toIdx: number;
+    dir: 1 | -1;
+    key: number;
+  } | null>(null);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [isDesktop, setIsDesktop] = useState(
     typeof window !== 'undefined' ? window.innerWidth >= 768 : true
@@ -136,16 +141,52 @@ export const ServicesBookModal: React.FC<ServicesBookModalProps> = ({
     const clamped = Math.max(0, Math.min(maxIndex, nextIdx));
     if (clamped === pageIndex || flipping) return;
     if (soundEnabled) playPageTurnSound(audioCtxRef);
-    setFlipping({ dir, key: Date.now() });
-    setTimeout(() => setPageIndex(clamped), 350);
-    setTimeout(() => setFlipping(null), 740);
+    const durationMs = isDesktop ? 760 : 640;
+    setFlipping({ fromIdx: pageIndex, toIdx: clamped, dir, key: Date.now() });
+    setTimeout(() => {
+      setPageIndex(clamped);
+      setFlipping(null);
+    }, durationMs);
   };
 
   const goNext = () => turnTo(pageIndex + step, 1);
   const goPrev = () => turnTo(pageIndex - step, -1);
 
-  const leftPage = BOOK_PAGES[pageIndex];
-  const rightPage = isDesktop ? BOOK_PAGES[pageIndex + 1] : undefined;
+  const renderBackCover = () => (
+    <div className="p-8 flex flex-col items-center justify-center text-center bg-gradient-to-l from-[#F4EED9] via-[#FCF9EC] to-[#EFE7CE] h-[450px] sm:h-[490px] relative">
+      <div
+        className="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-[#00105B]/16 via-[#00105B]/5 to-transparent"
+        aria-hidden="true"
+      />
+      <img
+        src="/images/logo.webp"
+        alt="Real Looks Unisex Salon"
+        className="h-24 w-auto mb-3 relative z-10"
+      />
+      <p className="font-script text-3xl text-[#6061B6] relative z-10">
+        Look good • Feel good • Be you
+      </p>
+    </div>
+  );
+
+  const displayLeftIdx = flipping
+    ? isDesktop
+      ? flipping.dir > 0
+        ? flipping.fromIdx
+        : flipping.toIdx
+      : flipping.dir > 0
+      ? flipping.toIdx
+      : flipping.fromIdx
+    : pageIndex;
+
+  const displayRightIdx = flipping
+    ? flipping.dir > 0
+      ? flipping.toIdx + 1
+      : flipping.fromIdx + 1
+    : pageIndex + 1;
+
+  const leftPage = BOOK_PAGES[displayLeftIdx];
+  const rightPage = isDesktop ? BOOK_PAGES[displayRightIdx] : undefined;
 
   const renderPage = (page: BookPage, num: number, side: 'left' | 'right' | 'single') => (
     <div
@@ -265,12 +306,15 @@ export const ServicesBookModal: React.FC<ServicesBookModalProps> = ({
               </div>
             </div>
 
-            {/* Book Body with Hinged Middle-Crease Page Turn */}
+            {/* Book Body with Double-Sided 3D Middle-Crease Page Turn */}
             <div
               className="p-3 sm:p-5 bg-gradient-to-b from-[#0a1a6b] to-[#00105B]"
-              style={{ perspective: '2000px' }}
+              style={{ perspective: '2400px' }}
             >
-              <div className="relative grid grid-cols-1 md:grid-cols-2 rounded-2xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.45)] border border-[#D4AF37]/60 bg-[#FCF9EC]">
+              <div
+                className="relative grid grid-cols-1 md:grid-cols-2 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.45)] border border-[#D4AF37]/60 bg-[#FCF9EC]"
+                style={{ transformStyle: 'preserve-3d' }}
+              >
                 {/* Center Book Spine Line */}
                 {isDesktop && (
                   <div
@@ -279,62 +323,96 @@ export const ServicesBookModal: React.FC<ServicesBookModalProps> = ({
                   />
                 )}
 
-                {leftPage &&
-                  renderPage(leftPage, pageIndex + 1, isDesktop ? 'left' : 'single')}
+                <div className="rounded-2xl md:rounded-r-none overflow-hidden">
+                  {leftPage &&
+                    renderPage(leftPage, displayLeftIdx + 1, isDesktop ? 'left' : 'single')}
+                </div>
 
-                {isDesktop &&
-                  (rightPage ? (
-                    renderPage(rightPage, pageIndex + 2, 'right')
-                  ) : (
-                    <div className="p-8 flex flex-col items-center justify-center text-center bg-gradient-to-l from-[#F4EED9] via-[#FCF9EC] to-[#EFE7CE] min-h-[470px]">
-                      <img
-                        src="/images/logo.webp"
-                        alt="Real Looks Unisex Salon"
-                        className="h-24 w-auto mb-3"
-                      />
-                      <p className="font-script text-3xl text-[#6061B6]">
-                        Look good • Feel good • Be you
-                      </p>
-                    </div>
-                  ))}
+                {isDesktop && (
+                  <div className="rounded-r-2xl overflow-hidden">
+                    {rightPage ? renderPage(rightPage, displayRightIdx + 1, 'right') : renderBackCover()}
+                  </div>
+                )}
 
-                {/* Realistic Turning Page Sheet Hinged at Middle Crease (Desktop) or Left Spine (Mobile) */}
-                {flipping && (
+                {/* Double-Sided 3D Turning Page Leaf (Desktop) */}
+                {flipping && isDesktop && (
                   <motion.div
                     key={flipping.key}
-                    initial={{ rotateY: 0, opacity: 0.98 }}
+                    initial={{ rotateY: 0 }}
+                    animate={{ rotateY: flipping.dir > 0 ? -180 : 180 }}
+                    transition={{
+                      duration: 0.74,
+                      ease: [0.32, 0.72, 0, 1],
+                    }}
+                    style={{
+                      willChange: 'transform',
+                      transformStyle: 'preserve-3d',
+                      transformOrigin: flipping.dir > 0 ? 'left center' : 'right center',
+                    }}
+                    className={`pointer-events-none absolute inset-y-0 z-30 ${
+                      flipping.dir > 0 ? 'left-1/2 right-0' : 'left-0 right-1/2'
+                    }`}
+                  >
+                    {/* Front face of turning leaf */}
+                    <div
+                      className={`absolute inset-0 overflow-hidden shadow-[0_14px_40px_rgba(0,0,0,0.28)] ${
+                        flipping.dir > 0 ? 'rounded-r-2xl' : 'rounded-l-2xl'
+                      }`}
+                      style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
+                    >
+                      {flipping.dir > 0
+                        ? BOOK_PAGES[flipping.fromIdx + 1]
+                          ? renderPage(BOOK_PAGES[flipping.fromIdx + 1], flipping.fromIdx + 2, 'right')
+                          : renderBackCover()
+                        : renderPage(BOOK_PAGES[flipping.fromIdx], flipping.fromIdx + 1, 'left')}
+                    </div>
+
+                    {/* Back face of turning leaf (visible past 90deg) */}
+                    <div
+                      className={`absolute inset-0 overflow-hidden shadow-[0_14px_40px_rgba(0,0,0,0.28)] ${
+                        flipping.dir > 0 ? 'rounded-l-2xl' : 'rounded-r-2xl'
+                      }`}
+                      style={{
+                        backfaceVisibility: 'hidden',
+                        WebkitBackfaceVisibility: 'hidden',
+                        transform: 'rotateY(180deg)',
+                      }}
+                    >
+                      {flipping.dir > 0
+                        ? renderPage(BOOK_PAGES[flipping.toIdx], flipping.toIdx + 1, 'left')
+                        : BOOK_PAGES[flipping.toIdx + 1]
+                        ? renderPage(BOOK_PAGES[flipping.toIdx + 1], flipping.toIdx + 2, 'right')
+                        : renderBackCover()}
+                    </div>
+                  </motion.div>
+                )}
+
+                {/* Smooth Hinged Page Leaf (Mobile Single-Page View) */}
+                {flipping && !isDesktop && (
+                  <motion.div
+                    key={flipping.key}
+                    initial={{
+                      rotateY: flipping.dir > 0 ? 0 : -95,
+                      opacity: flipping.dir > 0 ? 1 : 0.25,
+                    }}
                     animate={{
-                      rotateY: isDesktop
-                        ? flipping.dir > 0
-                          ? -180
-                          : 180
-                        : flipping.dir > 0
-                        ? -135
-                        : 135,
-                      opacity: [0.98, 1, 0.94, 0],
+                      rotateY: flipping.dir > 0 ? -95 : 0,
+                      opacity: flipping.dir > 0 ? [1, 0.95, 0] : [0.25, 0.95, 1],
                     }}
                     transition={{
-                      duration: 0.72,
-                      ease: [0.42, 0, 0.2, 1],
+                      duration: 0.62,
+                      ease: [0.32, 0.72, 0, 1],
                     }}
                     style={{
                       willChange: 'transform, opacity',
-                      transformStyle: 'preserve-3d',
-                      backfaceVisibility: 'hidden',
-                      transformOrigin: isDesktop
-                        ? flipping.dir > 0
-                          ? 'left center'
-                          : 'right center'
-                        : 'left center',
+                      transformOrigin: 'left center',
                     }}
-                    className={`pointer-events-none absolute inset-y-0 z-30 bg-gradient-to-r from-[#EFE7CE] via-[#FCF9EC] to-[#F4EED9] shadow-[0_18px_50px_rgba(0,0,0,0.38)] border border-[#D4AF37]/45 ${
-                      isDesktop
-                        ? flipping.dir > 0
-                          ? 'left-1/2 right-0'
-                          : 'left-0 right-1/2'
-                        : 'inset-x-0'
-                    }`}
-                  />
+                    className="pointer-events-none absolute inset-0 z-30 rounded-2xl overflow-hidden shadow-[0_16px_44px_rgba(0,0,0,0.35)]"
+                  >
+                    {flipping.dir > 0
+                      ? renderPage(BOOK_PAGES[flipping.fromIdx], flipping.fromIdx + 1, 'single')
+                      : renderPage(BOOK_PAGES[flipping.toIdx], flipping.toIdx + 1, 'single')}
+                  </motion.div>
                 )}
               </div>
             </div>
