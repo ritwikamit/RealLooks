@@ -17,6 +17,8 @@ export const SALON_INFO = {
     'https://www.google.com/maps?mstk=AUtExfD4F9ZZiE0k4T_2W0zvD0HpLdf3hpv81M6OzL4sIvFDofwDcKXOkO8D162W8KZnMOf0WQio4X9xA23uLUlwQawLs0Uo1MM6IksH7pUQtXKUbL8AUa9mE_itVJ-MDgVNSXMTQ3De1Bkm7vtEr4XdxO4hGLAZxiyhnUcm5s1Ex-74V7c&hl=en&pvq=Cg0vZy8xMW52djc4eHhsShByZWFsIGxvb2tzIHNhbG9ugAEBkAEB&fvr=1&vet=10CAAQoqAOahcKEwiAkZPmq6aYAxUAAAAAHQAAAAAQBQ..i&cs=1&um=1&ie=UTF-8&fb=1&gl=in&sa=X&ftid=0x398cfd00337fc5f9:0xcd7844fc8aa4df7c',
   googleReviewUrl:
     'https://www.google.com/search?q=Real+Looks+Unisex+Salon+Aurangabad+Bihar&ludocid=14805659626429013884#lrd=0x398cfd00337fc5f9:0xcd7844fc8aa4df7c,3,,,,',
+  mobileGoogleReviewUrl:
+    'https://www.google.com/maps/place/?q=cid:14805659626429013884',
   hours: 'Open every day • 9:00 AM – 9:00 PM',
   established: 'Aurangabad, Bihar',
 };

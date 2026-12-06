@@ -182,7 +182,13 @@ export const ReviewUsSection: React.FC = () => {
     copyToClipboardRobust(finalCopy);
     setCopiedNotice(true);
     setTimeout(() => setCopiedNotice(false), 3500);
-    window.open(SALON_INFO.googleReviewUrl, '_blank', 'noopener,noreferrer');
+
+    const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+    const targetUrl = isMobile ? SALON_INFO.mobileGoogleReviewUrl : SALON_INFO.googleReviewUrl;
+    const opened = window.open(targetUrl, '_blank', 'noopener,noreferrer');
+    if (!opened) {
+      window.location.href = targetUrl;
+    }
   };
 
   const displayValue = interimText
