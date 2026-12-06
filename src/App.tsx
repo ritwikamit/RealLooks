@@ -98,6 +98,8 @@ export default function App() {
     (r) => r.id !== 'reel-feature' && r.id !== 'reel-bridal-1'
   ).slice(0, 3);
 
+  const lenisRef = React.useRef<Lenis | null>(null);
+
   useEffect(() => {
     const isTouch =
       'ontouchstart' in window ||
@@ -106,10 +108,12 @@ export default function App() {
     if (isTouch) return;
 
     const lenis = new Lenis({
-      duration: 1.05,
+      duration: 0.9,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
+      wheelMultiplier: 0.95,
     });
+    lenisRef.current = lenis;
 
     let rafId = 0;
     const raf = (time: number) => {
@@ -121,8 +125,19 @@ export default function App() {
     return () => {
       cancelAnimationFrame(rafId);
       lenis.destroy();
+      lenisRef.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    const lenis = lenisRef.current;
+    if (!lenis) return;
+    if (isBookingOpen || isServiceMenuOpen) {
+      lenis.stop();
+    } else {
+      lenis.start();
+    }
+  }, [isBookingOpen, isServiceMenuOpen]);
 
   useEffect(() => {
     const onPopState = () => setActivePage(pageFromLocation());

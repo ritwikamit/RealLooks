@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Calendar, Clock, User, Phone, CheckCircle2, MapPin } from 'lucide-react';
+import { Calendar, Clock, Phone, CheckCircle2, MapPin } from 'lucide-react';
 import { SERVICES, STYLISTS, TIME_SLOTS, SALON_INFO, buildWhatsAppUrl } from '../data/salonData';
-import { BookingRequest, ServiceItem, Stylist } from '../types';
+import { BookingRequest, ServiceItem } from '../types';
 import { WhatsAppIcon } from './WhatsAppIcon';
 
 interface AppointmentSchedulerProps {
@@ -12,19 +12,20 @@ interface AppointmentSchedulerProps {
 
 export const AppointmentScheduler: React.FC<AppointmentSchedulerProps> = ({
   initialServiceId,
-  initialStylistId,
   onBookingSuccess,
 }) => {
   const [selectedService, setSelectedService] = useState<ServiceItem>(SERVICES[0]);
-  const [selectedStylist, setSelectedStylist] = useState<Stylist>(STYLISTS[0]);
 
-  const todayStr = new Date().toISOString().split('T')[0];
+  const today = new Date();
+  const tomorrow = new Date(today);
+  tomorrow.setDate(today.getDate() + 1);
+  const todayStr = today.toISOString().split('T')[0];
+  const tomorrowStr = tomorrow.toISOString().split('T')[0];
+
   const [selectedDate, setSelectedDate] = useState<string>(todayStr);
   const [selectedTime, setSelectedTime] = useState<string>('11:00 AM');
-
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
-  const [customerNotes, setCustomerNotes] = useState('');
   const [formError, setFormError] = useState('');
   const [submitted, setSubmitted] = useState<BookingRequest | null>(null);
 
@@ -35,35 +36,14 @@ export const AppointmentScheduler: React.FC<AppointmentSchedulerProps> = ({
     }
   }, [initialServiceId]);
 
-  useEffect(() => {
-    if (initialStylistId) {
-      const found = STYLISTS.find((st) => st.id === initialStylistId);
-      if (found) setSelectedStylist(found);
-    }
-  }, [initialStylistId]);
-
-  const availableDates = Array.from({ length: 10 }).map((_, i) => {
-    const d = new Date();
-    d.setDate(d.getDate() + i);
-    return {
-      dateStr: d.toISOString().split('T')[0],
-      dayName: d.toLocaleDateString('en-US', { weekday: 'short' }),
-      dayNum: d.getDate(),
-      monthName: d.toLocaleDateString('en-US', { month: 'short' }),
-      isToday: i === 0,
-    };
-  });
-
   const buildBookingMessage = (booking: BookingRequest) =>
-    `Hello Real Looks Unisex Salon! I'd like to enquire / book an appointment:\n\n` +
-    `• Ref: ${booking.id}\n` +
+    `Hello Real Looks Unisex Salon! I'd like to book an appointment:\n\n` +
     `• Service: ${booking.serviceName} (${booking.servicePrice ? `₹${booking.servicePrice}` : 'Enquire for Pricing'})\n` +
-    `• Stylist: ${booking.stylistName}\n` +
     `• Date: ${booking.date}\n` +
     `• Time: ${booking.time}\n` +
     `• Name: ${booking.customerName}\n` +
-    `• Contact: ${booking.phone}` +
-    (booking.notes ? `\n• Notes: ${booking.notes}` : '');
+    `• Mobile: ${booking.phone}\n` +
+    `• Ref: ${booking.id}`;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -84,13 +64,12 @@ export const AppointmentScheduler: React.FC<AppointmentSchedulerProps> = ({
       serviceName: selectedService.name,
       servicePrice: selectedService.price,
       serviceDuration: selectedService.durationMinutes,
-      stylistId: selectedStylist.id,
-      stylistName: selectedStylist.name,
+      stylistId: STYLISTS[0].id,
+      stylistName: STYLISTS[0].name,
       date: selectedDate,
       time: selectedTime,
       customerName: customerName.trim(),
       phone: cleanPhone,
-      notes: customerNotes.trim() || undefined,
       status: 'REQUESTED',
       createdAt: new Date().toISOString(),
     };
@@ -98,12 +77,18 @@ export const AppointmentScheduler: React.FC<AppointmentSchedulerProps> = ({
     setSubmitted(booking);
     onBookingSuccess?.(booking);
 
-    window.open(buildWhatsAppUrl(buildBookingMessage(booking)), '_blank', 'noopener,noreferrer');
+    const waUrl = buildWhatsAppUrl(buildBookingMessage(booking));
+    const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+    if (isMobile) {
+      window.location.href = waUrl;
+    } else {
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    }
   };
 
   if (submitted) {
     return (
-      <div className="glass-mint rounded-2xl p-6 sm:p-8 text-center space-y-5">
+      <div className="glass-mint rounded-2xl p-6 text-center space-y-4">
         <div className="w-12 h-12 rounded-2xl bg-[#00105B] border border-[#D4AF37]/80 flex items-center justify-center mx-auto shadow-sm">
           <CheckCircle2 className="w-6 h-6 text-[#D4AF37]" />
         </div>
@@ -111,15 +96,15 @@ export const AppointmentScheduler: React.FC<AppointmentSchedulerProps> = ({
           <span className="inline-block px-3 py-0.5 rounded-md bg-white/80 text-[#00105B] text-xs font-bold">
             Ref: {submitted.id}
           </span>
-          <h3 className="text-2xl font-extrabold text-[#00105B] mt-2">
-            Request Ready on WhatsApp
+          <h3 className="text-xl font-extrabold text-[#00105B] mt-2">
+            Redirecting to WhatsApp...
           </h3>
           <p className="text-sm text-[#00105B]/75 mt-1">
             {submitted.serviceName} • {submitted.date} at {submitted.time}
           </p>
         </div>
 
-        <div className="flex flex-wrap justify-center gap-3 pt-2">
+        <div className="flex flex-wrap justify-center gap-3 pt-1">
           <a
             href={buildWhatsAppUrl(buildBookingMessage(submitted))}
             target="_blank"
@@ -129,19 +114,12 @@ export const AppointmentScheduler: React.FC<AppointmentSchedulerProps> = ({
             <WhatsAppIcon className="w-4 h-4 text-[#D4AF37]" />
             <span>Open WhatsApp</span>
           </a>
-          <a
-            href={SALON_INFO.telHref}
-            className="btn bg-[#FCF9EC] hover:bg-[#C9B5E0] text-[#00105B] font-bold text-xs uppercase rounded-xl glass-btn gold-border-btn px-5"
-          >
-            <Phone className="w-4 h-4 text-[#6061B6]" />
-            <span>Call Salon</span>
-          </a>
           <button
             type="button"
             onClick={() => setSubmitted(null)}
             className="btn glass-surface text-[#00105B] font-bold text-xs uppercase rounded-xl glass-btn px-5"
           >
-            Book Another
+            Edit Details
           </button>
         </div>
       </div>
@@ -149,107 +127,10 @@ export const AppointmentScheduler: React.FC<AppointmentSchedulerProps> = ({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         <label className="form-control w-full">
-          <span className="label-text text-xs font-bold uppercase tracking-wider text-[#00105B]/75 mb-1.5 flex items-center gap-1.5">
-            <Calendar className="w-3.5 h-3.5 text-[#6061B6]" />
-            <span>Choose Service</span>
-          </span>
-          <select
-            value={selectedService.id}
-            onChange={(e) => {
-              const found = SERVICES.find((s) => s.id === e.target.value);
-              if (found) setSelectedService(found);
-            }}
-            className="select select-bordered w-full bg-white/85 border border-[#00105B]/15 rounded-xl text-sm font-semibold text-[#00105B]"
-          >
-            {SERVICES.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name} — {s.priceLabel || 'Enquire for Pricing'} ({s.durationMinutes} min)
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <label className="form-control w-full">
-          <span className="label-text text-xs font-bold uppercase tracking-wider text-[#00105B]/75 mb-1.5 flex items-center gap-1.5">
-            <User className="w-3.5 h-3.5 text-[#6061B6]" />
-            <span>Preferred Stylist</span>
-          </span>
-          <select
-            value={selectedStylist.id}
-            onChange={(e) => {
-              const found = STYLISTS.find((st) => st.id === e.target.value);
-              if (found) setSelectedStylist(found);
-            }}
-            className="select select-bordered w-full bg-white/85 border border-[#00105B]/15 rounded-xl text-sm font-semibold text-[#00105B]"
-          >
-            {STYLISTS.map((st) => (
-              <option key={st.id} value={st.id}>
-                {st.name} ({st.role})
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
-
-      <div>
-        <span className="text-xs font-bold uppercase tracking-wider text-[#00105B]/75 mb-2 block">
-          Pick a Date
-        </span>
-        <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
-          {availableDates.map((d) => {
-            const active = selectedDate === d.dateStr;
-            return (
-              <button
-                key={d.dateStr}
-                type="button"
-                onClick={() => setSelectedDate(d.dateStr)}
-                className={`p-2 rounded-xl text-center cursor-pointer transition-all ${active
-                    ? 'bg-[#00105B] text-[#FCF9EC] gold-border-btn'
-                    : 'bg-white/80 text-[#00105B] border border-[#00105B]/10 hover:bg-[#C9B5E0]/45'
-                  }`}
-              >
-                <span className="block text-[10px] font-semibold uppercase">
-                  {d.isToday ? 'Today' : d.dayName}
-                </span>
-                <span className="block text-sm font-extrabold">{d.dayNum}</span>
-                <span className="block text-[10px] opacity-75">{d.monthName}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <div>
-        <span className="text-xs font-bold uppercase tracking-wider text-[#00105B]/75 mb-2 flex items-center gap-1.5">
-          <Clock className="w-3.5 h-3.5 text-[#6061B6]" />
-          <span>Pick a Time</span>
-        </span>
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
-          {TIME_SLOTS.map((slot) => {
-            const active = selectedTime === slot.time;
-            return (
-              <button
-                key={slot.time}
-                type="button"
-                onClick={() => setSelectedTime(slot.time)}
-                className={`py-2 px-2.5 rounded-xl text-xs font-bold cursor-pointer transition-all ${active
-                    ? 'bg-[#6061B6] text-[#FCF9EC] shadow-xs'
-                    : 'bg-white/80 text-[#00105B] border border-[#00105B]/10 hover:bg-[#C9B5E0]/45'
-                  }`}
-              >
-                {slot.time}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <label className="form-control w-full">
-          <span className="label-text text-xs font-bold uppercase tracking-wider text-[#00105B]/75 mb-1.5 block">
+          <span className="label-text text-xs font-bold uppercase tracking-wider text-[#00105B]/75 mb-1 block">
             Your Name *
           </span>
           <input
@@ -258,64 +139,131 @@ export const AppointmentScheduler: React.FC<AppointmentSchedulerProps> = ({
             placeholder="e.g. Aman Kumar"
             value={customerName}
             onChange={(e) => setCustomerName(e.target.value)}
-            className="input input-bordered w-full bg-white/85 border border-[#00105B]/15 rounded-xl text-sm font-medium text-[#00105B]"
+            className="input input-bordered w-full bg-white/90 border border-[#00105B]/15 rounded-xl text-sm font-medium text-[#00105B]"
           />
         </label>
 
         <label className="form-control w-full">
-          <span className="label-text text-xs font-bold uppercase tracking-wider text-[#00105B]/75 mb-1.5 block">
-            Your Mobile Number *
+          <span className="label-text text-xs font-bold uppercase tracking-wider text-[#00105B]/75 mb-1 block">
+            Mobile Number *
           </span>
           <input
             type="tel"
             required
+            inputMode="numeric"
             placeholder="10-digit mobile number"
             value={customerPhone}
             onChange={(e) => setCustomerPhone(e.target.value)}
-            className="input input-bordered w-full bg-white/85 border border-[#00105B]/15 rounded-xl text-sm font-medium text-[#00105B]"
+            className="input input-bordered w-full bg-white/90 border border-[#00105B]/15 rounded-xl text-sm font-medium text-[#00105B]"
           />
         </label>
       </div>
 
       <label className="form-control w-full block">
-        <span className="label-text text-xs font-bold uppercase tracking-wider text-[#00105B]/75 mb-1.5 block">
-          Any Note or Style Request (Optional)
+        <span className="label-text text-xs font-bold uppercase tracking-wider text-[#00105B]/75 mb-1 flex items-center gap-1.5">
+          <Calendar className="w-3.5 h-3.5 text-[#6061B6]" />
+          <span>Service</span>
         </span>
-        <input
-          type="text"
-          placeholder="e.g. Low taper fade, or bridal trial query"
-          value={customerNotes}
-          onChange={(e) => setCustomerNotes(e.target.value)}
-          className="input input-bordered w-full bg-white/85 border border-[#00105B]/15 rounded-xl text-sm font-medium text-[#00105B]"
-        />
+        <select
+          value={selectedService.id}
+          onChange={(e) => {
+            const found = SERVICES.find((s) => s.id === e.target.value);
+            if (found) setSelectedService(found);
+          }}
+          className="select select-bordered w-full bg-white/90 border border-[#00105B]/15 rounded-xl text-sm font-semibold text-[#00105B]"
+        >
+          {SERVICES.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.name} — {s.priceLabel || 'Enquire for Pricing'}
+            </option>
+          ))}
+        </select>
       </label>
 
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-end">
+        <div>
+          <span className="text-xs font-bold uppercase tracking-wider text-[#00105B]/75 mb-1.5 block">
+            Date
+          </span>
+          <div className="grid grid-cols-3 gap-2">
+            <button
+              type="button"
+              onClick={() => setSelectedDate(todayStr)}
+              className={`h-10 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
+                selectedDate === todayStr
+                  ? 'bg-[#00105B] text-[#FCF9EC] gold-border-btn'
+                  : 'bg-white/85 text-[#00105B] border border-[#00105B]/15 hover:bg-[#C9B5E0]/45'
+              }`}
+            >
+              Today
+            </button>
+            <button
+              type="button"
+              onClick={() => setSelectedDate(tomorrowStr)}
+              className={`h-10 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
+                selectedDate === tomorrowStr
+                  ? 'bg-[#00105B] text-[#FCF9EC] gold-border-btn'
+                  : 'bg-white/85 text-[#00105B] border border-[#00105B]/15 hover:bg-[#C9B5E0]/45'
+              }`}
+            >
+              Tomorrow
+            </button>
+            <input
+              type="date"
+              min={todayStr}
+              value={selectedDate}
+              onChange={(e) => e.target.value && setSelectedDate(e.target.value)}
+              aria-label="Pick custom date"
+              className="h-10 px-2 rounded-xl bg-white/85 border border-[#00105B]/15 text-[11px] font-semibold text-[#00105B]"
+            />
+          </div>
+        </div>
+
+        <label className="form-control w-full">
+          <span className="label-text text-xs font-bold uppercase tracking-wider text-[#00105B]/75 mb-1.5 flex items-center gap-1.5">
+            <Clock className="w-3.5 h-3.5 text-[#6061B6]" />
+            <span>Preferred Time</span>
+          </span>
+          <select
+            value={selectedTime}
+            onChange={(e) => setSelectedTime(e.target.value)}
+            className="select select-bordered h-10 min-h-10 w-full bg-white/90 border border-[#00105B]/15 rounded-xl text-sm font-semibold text-[#00105B]"
+          >
+            {TIME_SLOTS.map((slot) => (
+              <option key={slot.time} value={slot.time}>
+                {slot.time}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+
       {formError && (
-        <p className="text-xs font-bold text-[#00105B] bg-[#C9B5E0]/60 rounded-xl px-3 py-2">
+        <p className="text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
           {formError}
         </p>
       )}
 
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-3 border-t border-[#00105B]/10">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-[#00105B]/10">
         <div className="text-xs font-semibold text-[#00105B]/70 flex items-center gap-1.5">
-          <MapPin className="w-3.5 h-3.5 text-[#6061B6]" />
+          <MapPin className="w-3.5 h-3.5 text-[#6061B6] shrink-0" />
           <span>{SALON_INFO.shortAddress}</span>
         </div>
 
-        <div className="flex items-center gap-3 w-full sm:w-auto">
+        <div className="flex items-center gap-2.5 w-full sm:w-auto">
           <a
             href={SALON_INFO.telHref}
-            className="btn bg-[#FCF9EC] hover:bg-[#C9B5E0] text-[#00105B] font-bold text-xs uppercase rounded-xl glass-btn gold-border-btn px-4"
+            className="btn h-11 min-h-11 bg-[#FCF9EC] hover:bg-[#C9B5E0] text-[#00105B] font-bold text-xs uppercase rounded-xl glass-btn gold-border-btn px-4"
           >
             <Phone className="w-3.5 h-3.5 text-[#6061B6]" />
             <span>Call</span>
           </a>
           <button
             type="submit"
-            className="btn flex-1 sm:flex-initial bg-[#00105B] hover:bg-[#6061B6] text-[#FCF9EC] font-bold text-xs uppercase tracking-wider rounded-xl glass-btn gold-border-btn px-6"
+            className="btn h-11 min-h-11 flex-1 sm:flex-initial bg-[#00105B] hover:bg-[#6061B6] text-[#FCF9EC] font-bold text-xs uppercase tracking-wider rounded-xl glass-btn gold-border-btn px-5"
           >
             <WhatsAppIcon className="w-4 h-4 text-[#D4AF37]" />
-            <span>Send on WhatsApp</span>
+            <span>Book on WhatsApp</span>
           </button>
         </div>
       </div>

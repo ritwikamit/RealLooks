@@ -42,7 +42,7 @@ export const ReelVideoCard: React.FC<ReelVideoCardProps> = ({ reel, className = 
           preloadObserver.disconnect();
         }
       },
-      { rootMargin: '250px' }
+      { rootMargin: '80px' }
     );
     preloadObserver.observe(el);
 
@@ -92,7 +92,7 @@ export const ReelVideoCard: React.FC<ReelVideoCardProps> = ({ reel, className = 
         muted={isMuted}
         loop
         playsInline
-        preload="metadata"
+        preload={shouldLoad ? 'auto' : 'none'}
         className="w-full h-full object-cover"
       />
 

@@ -21,10 +21,14 @@ export const BookingModal: React.FC<BookingModalProps> = ({
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
     window.addEventListener('keydown', onKeyDown);
     return () => {
-      document.body.style.overflow = '';
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [isOpen, onClose]);
@@ -37,7 +41,8 @@ export const BookingModal: React.FC<BookingModalProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
-          className="fixed inset-0 z-50 bg-[#00105B]/60 backdrop-blur-md flex items-center justify-center p-3 sm:p-6"
+          data-lenis-prevent
+          className="fixed inset-0 z-50 bg-[#00105B]/60 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overscroll-contain"
           onClick={onClose}
           role="dialog"
           aria-modal="true"
@@ -49,7 +54,8 @@ export const BookingModal: React.FC<BookingModalProps> = ({
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
             transition={{ duration: 0.22 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-3xl max-h-[92dvh] overflow-y-auto glass-surface rounded-2xl sm:rounded-3xl shadow-2xl"
+            data-lenis-prevent
+            className="relative w-full max-w-xl max-h-[90dvh] overflow-y-auto overscroll-contain glass-surface rounded-2xl sm:rounded-3xl shadow-2xl"
           >
             <div className="sticky top-0 z-20 px-5 sm:px-7 py-4 bg-[#FCF9EC]/90 backdrop-blur-xl border-b border-[#00105B]/10 flex items-center justify-between">
               <div className="flex items-center gap-2.5">

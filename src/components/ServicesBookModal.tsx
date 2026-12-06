@@ -115,7 +115,10 @@ export const ServicesBookModal: React.FC<ServicesBookModalProps> = ({
 
   useEffect(() => {
     if (!isOpen) return;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
       if (e.key === 'ArrowRight') goNext();
@@ -123,7 +126,8 @@ export const ServicesBookModal: React.FC<ServicesBookModalProps> = ({
     };
     window.addEventListener('keydown', onKey);
     return () => {
-      document.body.style.overflow = '';
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
       window.removeEventListener('keydown', onKey);
     };
   });
@@ -133,8 +137,8 @@ export const ServicesBookModal: React.FC<ServicesBookModalProps> = ({
     if (clamped === pageIndex || flipping) return;
     if (soundEnabled) playPageTurnSound(audioCtxRef);
     setFlipping({ dir, key: Date.now() });
-    setTimeout(() => setPageIndex(clamped), 150);
-    setTimeout(() => setFlipping(null), 340);
+    setTimeout(() => setPageIndex(clamped), 350);
+    setTimeout(() => setFlipping(null), 740);
   };
 
   const goNext = () => turnTo(pageIndex + step, 1);
@@ -215,9 +219,10 @@ export const ServicesBookModal: React.FC<ServicesBookModalProps> = ({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
+          transition={{ duration: 0.25 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 bg-[#00105B]/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-6"
+          data-lenis-prevent
+          className="fixed inset-0 z-50 bg-[#00105B]/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overscroll-contain"
           role="dialog"
           aria-modal="true"
           aria-label="Real Looks Service Menu Book"
@@ -226,8 +231,9 @@ export const ServicesBookModal: React.FC<ServicesBookModalProps> = ({
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.96 }}
-            transition={{ duration: 0.24 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
+            data-lenis-prevent
             className="relative w-full max-w-4xl rounded-3xl bg-[#00105B] border-2 border-[#D4AF37]/80 shadow-[0_28px_80px_rgba(0,0,0,0.5)] overflow-hidden"
           >
             {/* Minimal Book Header */}
@@ -296,28 +302,32 @@ export const ServicesBookModal: React.FC<ServicesBookModalProps> = ({
                 {flipping && (
                   <motion.div
                     key={flipping.key}
-                    initial={{ rotateY: 0 }}
+                    initial={{ rotateY: 0, opacity: 0.98 }}
                     animate={{
                       rotateY: isDesktop
                         ? flipping.dir > 0
                           ? -180
                           : 180
                         : flipping.dir > 0
-                        ? -115
-                        : 115,
-                      opacity: [1, 0.95, 0],
+                        ? -135
+                        : 135,
+                      opacity: [0.98, 1, 0.94, 0],
                     }}
-                    transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+                    transition={{
+                      duration: 0.72,
+                      ease: [0.42, 0, 0.2, 1],
+                    }}
                     style={{
                       willChange: 'transform, opacity',
                       transformStyle: 'preserve-3d',
+                      backfaceVisibility: 'hidden',
                       transformOrigin: isDesktop
                         ? flipping.dir > 0
                           ? 'left center'
                           : 'right center'
                         : 'left center',
                     }}
-                    className={`pointer-events-none absolute inset-y-0 z-30 bg-gradient-to-r from-[#EFE7CE] via-[#FCF9EC] to-[#F4EED9] shadow-[0_12px_40px_rgba(0,0,0,0.35)] border border-[#D4AF37]/40 ${
+                    className={`pointer-events-none absolute inset-y-0 z-30 bg-gradient-to-r from-[#EFE7CE] via-[#FCF9EC] to-[#F4EED9] shadow-[0_18px_50px_rgba(0,0,0,0.38)] border border-[#D4AF37]/45 ${
                       isDesktop
                         ? flipping.dir > 0
                           ? 'left-1/2 right-0'
