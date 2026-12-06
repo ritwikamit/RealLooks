@@ -182,11 +182,6 @@ export const ReviewUsSection: React.FC = () => {
     copyToClipboardRobust(finalCopy);
     setCopiedNotice(true);
     setTimeout(() => setCopiedNotice(false), 3500);
-
-    const opened = window.open(SALON_INFO.googleReviewUrl, '_blank', 'noopener,noreferrer');
-    if (!opened) {
-      window.location.href = SALON_INFO.googleReviewUrl;
-    }
   };
 
   const displayValue = interimText
@@ -261,82 +256,88 @@ export const ReviewUsSection: React.FC = () => {
           <p className="text-xs font-semibold text-red-600">{voiceError}</p>
         )}
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={toggleVoice}
-            className={`btn btn-sm rounded-xl font-bold text-xs ${
-              isListening
-                ? 'bg-red-600 hover:bg-red-700 text-white border-0 animate-pulse'
-                : 'bg-white/90 hover:bg-[#C9B5E0]/50 text-[#00105B] border border-[#00105B]/15'
-            }`}
-          >
-            {isListening ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5 text-[#6061B6]" />}
-            <span>{isListening ? 'Listening... Tap to Stop' : 'Voice Type'}</span>
-          </button>
-
-          {!hasText ? (
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 pt-1">
+          <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
-              onClick={() => callHybridReview('generate')}
-              disabled={isLoading}
-              className="btn btn-sm bg-[#6061B6] hover:bg-[#5051a3] text-[#FCF9EC] font-bold text-xs rounded-xl glass-btn gold-border-btn px-4"
+              onClick={toggleVoice}
+              className={`btn h-10 min-h-10 px-4 rounded-xl font-bold text-xs flex-1 sm:flex-initial justify-center ${
+                isListening
+                  ? 'bg-red-600 hover:bg-red-700 text-white border-0 animate-pulse'
+                  : 'bg-white/90 hover:bg-[#C9B5E0]/50 text-[#00105B] border border-[#00105B]/15'
+              }`}
             >
-              <Wand2 className="w-3.5 h-3.5 text-[#D4AF37]" />
-              <span>{isLoading ? 'Writing...' : 'Generate Review'}</span>
+              {isListening ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5 text-[#6061B6]" />}
+              <span>{isListening ? 'Listening... Tap to Stop' : 'Voice Type'}</span>
             </button>
-          ) : (
-            <>
-              <button
-                type="button"
-                onClick={() => callHybridReview('improve')}
-                disabled={isLoading}
-                className="btn btn-sm bg-[#C9B5E0]/75 hover:bg-[#C9B5E0] text-[#00105B] border-0 font-bold text-xs rounded-xl"
-              >
-                <Wand2 className="w-3.5 h-3.5 text-[#6061B6]" />
-                <span>{isLoading ? 'Polishing...' : 'AI Polish'}</span>
-              </button>
 
+            {!hasText ? (
               <button
                 type="button"
                 onClick={() => callHybridReview('generate')}
                 disabled={isLoading}
-                className="btn btn-sm bg-white/85 hover:bg-white text-[#00105B] border border-[#00105B]/15 font-bold text-xs rounded-xl"
+                className="btn h-10 min-h-10 px-5 bg-[#00105B] hover:bg-[#6061B6] text-[#FCF9EC] font-bold text-xs rounded-xl glass-btn gold-border-btn flex-1 sm:flex-initial justify-center"
               >
-                <RefreshCw className="w-3.5 h-3.5" />
-                <span>New Random</span>
+                <Wand2 className="w-3.5 h-3.5 text-[#D4AF37]" />
+                <span>{isLoading ? 'Writing...' : 'Generate Review'}</span>
               </button>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => callHybridReview('improve')}
+                  disabled={isLoading}
+                  className="btn h-10 min-h-10 px-4 bg-[#C9B5E0]/75 hover:bg-[#C9B5E0] text-[#00105B] border-0 font-bold text-xs rounded-xl flex-1 sm:flex-initial justify-center"
+                >
+                  <Wand2 className="w-3.5 h-3.5 text-[#6061B6]" />
+                  <span>{isLoading ? 'Polishing...' : 'AI Polish'}</span>
+                </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setInterimText('');
-                  setReviewText('');
-                }}
-                aria-label="Clear text"
-                className="btn btn-sm btn-square bg-white/85 hover:bg-red-50 text-[#00105B]/70 hover:text-red-600 border border-[#00105B]/15 rounded-xl"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-              </button>
+                <button
+                  type="button"
+                  onClick={() => callHybridReview('generate')}
+                  disabled={isLoading}
+                  className="btn h-10 min-h-10 px-4 bg-white/85 hover:bg-white text-[#00105B] border border-[#00105B]/15 font-bold text-xs rounded-xl flex-1 sm:flex-initial justify-center"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  <span>New Random</span>
+                </button>
 
-              <button
-                type="button"
-                onClick={handlePostToGoogle}
-                className="btn btn-sm ml-auto bg-[#00105B] hover:bg-[#6061B6] text-[#FCF9EC] font-bold text-xs rounded-xl glass-btn gold-border-btn px-5"
-              >
-                {copiedNotice ? (
-                  <>
-                    <Check className="w-3.5 h-3.5 text-[#D4AF37]" />
-                    <span>Copied! Opening Google...</span>
-                  </>
-                ) : (
-                  <>
-                    <ExternalLink className="w-3.5 h-3.5 text-[#D4AF37]" />
-                    <span>Copy & Post on Google</span>
-                  </>
-                )}
-              </button>
-            </>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setInterimText('');
+                    setReviewText('');
+                  }}
+                  aria-label="Clear text"
+                  className="btn h-10 min-h-10 w-10 p-0 bg-white/85 hover:bg-red-50 text-[#00105B]/70 hover:text-red-600 border border-[#00105B]/15 rounded-xl shrink-0"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </>
+            )}
+          </div>
+
+          {hasText && (
+            <a
+              href={SALON_INFO.googleReviewUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={handlePostToGoogle}
+              className="btn h-11 min-h-11 sm:h-10 sm:min-h-10 w-full sm:w-auto sm:ml-auto bg-[#00105B] hover:bg-[#6061B6] text-[#FCF9EC] font-bold text-xs rounded-xl glass-btn gold-border-btn px-5 justify-center"
+            >
+              {copiedNotice ? (
+                <>
+                  <Check className="w-3.5 h-3.5 text-[#D4AF37]" />
+                  <span>Copied! Opening Google...</span>
+                </>
+              ) : (
+                <>
+                  <ExternalLink className="w-3.5 h-3.5 text-[#D4AF37]" />
+                  <span>Copy & Post on Google</span>
+                </>
+              )}
+            </a>
           )}
         </div>
       </div>
