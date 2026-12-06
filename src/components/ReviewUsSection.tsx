@@ -182,7 +182,7 @@ export const ReviewUsSection: React.FC = () => {
     copyToClipboardRobust(finalCopy);
     setCopiedNotice(true);
     setTimeout(() => setCopiedNotice(false), 3500);
-    window.open(SALON_INFO.mapsUrl, '_blank', 'noopener,noreferrer');
+    window.open(SALON_INFO.googleReviewUrl, '_blank', 'noopener,noreferrer');
   };
 
   const displayValue = interimText
