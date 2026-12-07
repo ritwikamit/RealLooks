@@ -7,6 +7,7 @@ import { HeroSection } from './components/HeroSection';
 import { StudioVibeSection } from './components/StudioVibeSection';
 import { ReelVideoCard } from './components/ReelVideoCard';
 import { GallerySection } from './components/GallerySection';
+import { CrewSection } from './components/CrewSection';
 import { ReviewUsSection } from './components/ReviewUsSection';
 import { AboutSection } from './components/AboutSection';
 import { TestimonialsSection } from './components/TestimonialsSection';
@@ -26,6 +27,7 @@ const VALID_PAGES: PageView[] = [
   'home',
   'cuts',
   'ambience',
+  'crew',
   'review',
   'about',
   'contact',
@@ -49,6 +51,11 @@ const PAGE_META: Record<PageView, { title: string; description: string }> = {
     title: 'Salon Studio & Bridal Room Photos | Best Salon Near Me in Aurangabad — Real Looks',
     description:
       'Tour Real Looks Unisex Salon in Dani Bigha, Aurangabad, Bihar: styling floor, private bridal makeup room, hair wash zone, and waiting lounge.',
+  },
+  crew: {
+    title: 'Meet Our Salon Crew | Best Salon in Aurangabad, Bihar — Real Looks',
+    description:
+      'Meet our hairstylists, barbers, beauticians, and bridal makeup artists at Real Looks Unisex Salon in Dani Bigha, Aurangabad, Bihar.',
   },
   review: {
     title: 'Review Real Looks Unisex Salon | Best Salon in Aurangabad, Bihar',
@@ -90,6 +97,7 @@ const pageFromLocation = (): PageView => {
 export default function App() {
   const [activePage, setActivePage] = useState<PageView>(pageFromLocation);
   const [selectedServiceId, setSelectedServiceId] = useState<string | null>(null);
+  const [selectedStylistId, setSelectedStylistId] = useState<string | null>(null);
   const [isBookingOpen, setIsBookingOpen] = useState(false);
   const [isServiceMenuOpen, setIsServiceMenuOpen] = useState(false);
 
@@ -172,7 +180,15 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const openBooking = () => setIsBookingOpen(true);
+  const openBooking = () => {
+    setSelectedStylistId(null);
+    setIsBookingOpen(true);
+  };
+
+  const handleBookWithStylist = (stylistId: string) => {
+    setSelectedStylistId(stylistId);
+    setIsBookingOpen(true);
+  };
 
   const handleSelectService = (serviceId: string) => {
     setSelectedServiceId(serviceId);
@@ -214,7 +230,7 @@ export default function App() {
                           Bridal, HD & Airbrush Makeup
                         </h2>
                         <p className="text-sm sm:text-base text-[#00105B]/80 leading-relaxed mt-3">
-                          A calm, private makeup room where everything moves at your pace—from soft natural looks to reception HD glam and draping.
+                          A calm, private makeup room where everything moves at your pace, from soft natural looks to reception HD glam and draping.
                         </p>
                       </BlurReveal>
 
@@ -402,6 +418,12 @@ export default function App() {
           </div>
         )}
 
+        {activePage === 'crew' && (
+          <div className="pt-6">
+            <CrewSection onBookWithStylist={handleBookWithStylist} />
+          </div>
+        )}
+
         {activePage === 'review' && (
           <div className="pt-6">
             <ReviewUsSection />
@@ -440,6 +462,7 @@ export default function App() {
         isOpen={isBookingOpen}
         onClose={() => setIsBookingOpen(false)}
         initialServiceId={selectedServiceId}
+        initialStylistId={selectedStylistId}
       />
 
       <ServicesBookModal

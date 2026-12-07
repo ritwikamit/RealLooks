@@ -39,7 +39,7 @@ export const StudioVibeSection: React.FC<StudioVibeSectionProps> = ({ onBookClic
               </h2>
 
               <p className="text-sm sm:text-base text-[#00105B]/80 leading-relaxed mt-3">
-                Walking into a salon shouldn’t feel loud or hurried. We built a calm, air-conditioned space in Aurangabad where you can sit down, take a breath, and talk openly about what you want—whether it’s a quick trim before an interview or getting ready for your wedding day.
+                Walking into a salon shouldn’t feel loud or hurried. We built a calm, air-conditioned space in Aurangabad where you can sit down, take a breath, and talk openly about what you want, whether it’s a quick trim before an interview or getting ready for your wedding day.
               </p>
 
               <p className="text-sm text-[#00105B]/75 leading-relaxed mt-2">

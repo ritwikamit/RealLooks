@@ -217,7 +217,7 @@ export const ReviewUsSection: React.FC = () => {
           <span className="sr-only"> — Best Salon in Aurangabad, Bihar</span>
         </h1>
         <p className="mt-2 text-sm sm:text-base text-[#00105B]/70">
-          Speak, write, or generate a quick note in your own words—one tap copies it and opens Google Maps.
+          Speak, write, or generate a quick note in your own words. One tap copies it and opens Google.
         </p>
       </BlurReveal>
 

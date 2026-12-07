@@ -3,7 +3,7 @@ import { Menu, X, Calendar, Phone, BookOpen } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { SALON_INFO } from '../data/salonData';
 
-export type PageView = 'home' | 'cuts' | 'ambience' | 'review' | 'about' | 'contact' | 'privacy' | 'terms' | 'cookies';
+export type PageView = 'home' | 'cuts' | 'ambience' | 'crew' | 'review' | 'about' | 'contact' | 'privacy' | 'terms' | 'cookies';
 
 interface NavbarProps {
   activePage: PageView;
@@ -16,6 +16,7 @@ const NAV_ITEMS: { id: PageView; label: string }[] = [
   { id: 'home', label: 'Home' },
   { id: 'cuts', label: 'Cuts' },
   { id: 'ambience', label: 'Ambience' },
+  { id: 'crew', label: 'Crew' },
   { id: 'review', label: 'Review Us' },
   { id: 'about', label: 'About' },
   { id: 'contact', label: 'Visit' },
@@ -78,11 +79,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <button
                       type="button"
                       onClick={() => go(item.id)}
-                      className={`relative z-10 px-3.5 py-1.5 rounded-xl text-xs font-semibold tracking-wide transition-colors cursor-pointer ${
-                        isActive
+                      className={`relative z-10 px-3.5 py-1.5 rounded-xl text-xs font-semibold tracking-wide transition-colors cursor-pointer ${isActive
                           ? 'text-[#00105B]'
                           : 'text-[#00105B]/70 hover:text-[#00105B]'
-                      }`}
+                        }`}
                     >
                       {item.label}
                     </button>
@@ -189,11 +189,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                         <button
                           type="button"
                           onClick={() => go(item.id)}
-                          className={`w-full text-left px-4 py-3 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${
-                            isActive
+                          className={`w-full text-left px-4 py-3 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${isActive
                               ? 'bg-[#00105B] text-[#FCF9EC] gold-border-btn'
                               : 'text-[#00105B]/85 hover:bg-[#C9B5E0]/35'
-                          }`}
+                            }`}
                         >
                           {item.label}
                         </button>

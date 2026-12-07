@@ -19,7 +19,7 @@ const LEGAL_CONTENT: Record<
     sections: [
       {
         heading: 'Information You Share',
-        body: 'When you fill out the booking or enquiry form, we ask for your name, mobile number, preferred service, date, and time. This website is static—your form details are sent directly to our WhatsApp desk when you tap Send, not stored on external third-party servers.',
+        body: 'When you fill out the booking or enquiry form, we ask for your name, mobile number, preferred service, date, and time. This website is static, so your form details are sent directly to our WhatsApp desk when you tap Send, not stored on external third-party servers.',
       },
       {
         heading: 'How We Use It',
@@ -41,7 +41,7 @@ const LEGAL_CONTENT: Record<
       },
       {
         heading: 'Service Pricing',
-        body: 'Treatment prices—especially Keratin, Hair Botox, Nanoplastia, Hair Smoothening, and Bridal packages—depend on hair length, density, and consultation. Use the Service Menu or WhatsApp to enquire before your session.',
+        body: 'Treatment prices (especially Keratin, Hair Botox, Nanoplastia, Hair Smoothening, and Bridal packages) depend on hair length, density, and consultation. Use the Service Menu or WhatsApp to enquire before your session.',
       },
       {
         heading: 'Studio Hours',

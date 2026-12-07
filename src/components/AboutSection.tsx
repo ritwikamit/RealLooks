@@ -65,7 +65,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ showBuildingSection 
               )}
 
               <p className="text-sm sm:text-base text-[#00105B]/80 leading-relaxed mt-3">
-                Right near Vayuputra Fitness Club in Dani Bigha, Aurangabad, we bring together modern hairdressing, beard craft, and gentle skin care—without the rush.
+                Right near Vayuputra Fitness Club in Dani Bigha, Aurangabad, we bring together modern hairdressing, beard craft, and gentle skin care, without the rush.
               </p>
             </BlurReveal>
 

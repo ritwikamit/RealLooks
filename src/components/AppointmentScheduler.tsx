@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Calendar, Clock, Phone, CheckCircle2, MapPin } from 'lucide-react';
+import { Calendar, Clock, Phone, CheckCircle2, MapPin, User } from 'lucide-react';
 import { SERVICES, STYLISTS, TIME_SLOTS, SALON_INFO, buildWhatsAppUrl } from '../data/salonData';
-import { BookingRequest, ServiceItem } from '../types';
+import { BookingRequest, ServiceItem, Stylist } from '../types';
 import { WhatsAppIcon } from './WhatsAppIcon';
 
 interface AppointmentSchedulerProps {
@@ -12,9 +12,11 @@ interface AppointmentSchedulerProps {
 
 export const AppointmentScheduler: React.FC<AppointmentSchedulerProps> = ({
   initialServiceId,
+  initialStylistId,
   onBookingSuccess,
 }) => {
   const [selectedService, setSelectedService] = useState<ServiceItem>(SERVICES[0]);
+  const [selectedStylist, setSelectedStylist] = useState<Stylist>(STYLISTS[0]);
 
   const today = new Date();
   const tomorrow = new Date(today);
@@ -36,9 +38,19 @@ export const AppointmentScheduler: React.FC<AppointmentSchedulerProps> = ({
     }
   }, [initialServiceId]);
 
+  useEffect(() => {
+    if (initialStylistId) {
+      const found = STYLISTS.find((st) => st.id === initialStylistId);
+      if (found) setSelectedStylist(found);
+    } else {
+      setSelectedStylist(STYLISTS[0]);
+    }
+  }, [initialStylistId]);
+
   const buildBookingMessage = (booking: BookingRequest) =>
     `Hello Real Looks Unisex Salon! I'd like to book an appointment:\n\n` +
     `• Service: ${booking.serviceName} (${booking.servicePrice ? `₹${booking.servicePrice}` : 'Enquire for Pricing'})\n` +
+    (booking.stylistId !== 'any' ? `• Preferred Crew: ${booking.stylistName}\n` : '') +
     `• Date: ${booking.date}\n` +
     `• Time: ${booking.time}\n` +
     `• Name: ${booking.customerName}\n` +
@@ -64,8 +76,8 @@ export const AppointmentScheduler: React.FC<AppointmentSchedulerProps> = ({
       serviceName: selectedService.name,
       servicePrice: selectedService.price,
       serviceDuration: selectedService.durationMinutes,
-      stylistId: STYLISTS[0].id,
-      stylistName: STYLISTS[0].name,
+      stylistId: selectedStylist.id,
+      stylistName: selectedStylist.name,
       date: selectedDate,
       time: selectedTime,
       customerName: customerName.trim(),
@@ -159,26 +171,49 @@ export const AppointmentScheduler: React.FC<AppointmentSchedulerProps> = ({
         </label>
       </div>
 
-      <label className="form-control w-full block">
-        <span className="label-text text-xs font-bold uppercase tracking-wider text-[#00105B]/75 mb-1 flex items-center gap-1.5">
-          <Calendar className="w-3.5 h-3.5 text-[#6061B6]" />
-          <span>Service</span>
-        </span>
-        <select
-          value={selectedService.id}
-          onChange={(e) => {
-            const found = SERVICES.find((s) => s.id === e.target.value);
-            if (found) setSelectedService(found);
-          }}
-          className="select select-bordered w-full bg-white/90 border border-[#00105B]/15 rounded-xl text-sm font-semibold text-[#00105B]"
-        >
-          {SERVICES.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.name} — {s.priceLabel || 'Enquire for Pricing'}
-            </option>
-          ))}
-        </select>
-      </label>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <label className="form-control w-full block">
+          <span className="label-text text-xs font-bold uppercase tracking-wider text-[#00105B]/75 mb-1 flex items-center gap-1.5">
+            <Calendar className="w-3.5 h-3.5 text-[#6061B6]" />
+            <span>Service</span>
+          </span>
+          <select
+            value={selectedService.id}
+            onChange={(e) => {
+              const found = SERVICES.find((s) => s.id === e.target.value);
+              if (found) setSelectedService(found);
+            }}
+            className="select select-bordered w-full bg-white/90 border border-[#00105B]/15 rounded-xl text-sm font-semibold text-[#00105B]"
+          >
+            {SERVICES.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name} ({s.priceLabel || 'Enquire for Pricing'})
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label className="form-control w-full block">
+          <span className="label-text text-xs font-bold uppercase tracking-wider text-[#00105B]/75 mb-1 flex items-center gap-1.5">
+            <User className="w-3.5 h-3.5 text-[#6061B6]" />
+            <span>Preferred Crew (Optional)</span>
+          </span>
+          <select
+            value={selectedStylist.id}
+            onChange={(e) => {
+              const found = STYLISTS.find((st) => st.id === e.target.value);
+              if (found) setSelectedStylist(found);
+            }}
+            className="select select-bordered w-full bg-white/90 border border-[#00105B]/15 rounded-xl text-sm font-semibold text-[#00105B]"
+          >
+            {STYLISTS.map((st) => (
+              <option key={st.id} value={st.id}>
+                {st.id === 'any' ? st.name : `${st.name} (${st.role})`}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-end">
         <div>
