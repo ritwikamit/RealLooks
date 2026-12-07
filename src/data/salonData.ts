@@ -522,6 +522,17 @@ export const STYLISTS: Stylist[] = [
     bio: 'Takes care of crisp beard lineups, classic cuts, hot towel shaves, and relaxing head massages.',
     specialties: ['Beard Sculpting', 'Classic Cuts', 'Hot Towel Shave'],
   },
+  {
+    id: 'crew-sahil',
+    name: 'Sahil',
+    role: 'Barber',
+    specialty: 'Modern fades, beard styling & men’s grooming',
+    experienceYears: 5,
+    availableDays: [0, 1, 2, 3, 4, 5, 6],
+    avatar: '/images/salon/crew/members/sahil.webp',
+    bio: 'Focused on sharp skin fades, neat beard trims, and everyday men’s haircuts.',
+    specialties: ['Skin Fades', 'Beard Trim', 'Men’s Grooming'],
+  },
 ];
 
 export const TIME_SLOTS = [
