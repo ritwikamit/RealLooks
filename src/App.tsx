@@ -455,7 +455,7 @@ export default function App() {
         onOpenServiceMenu={() => setIsServiceMenuOpen(true)}
       />
       <MobileStickyBar onBookClick={openBooking} />
-      <ScrollProgressButton />
+      <ScrollProgressButton onOpenServiceMenu={() => setIsServiceMenuOpen(true)} />
       <CookieBanner onOpenCookiesPolicy={() => handleNavigate('cookies')} />
 
       <BookingModal

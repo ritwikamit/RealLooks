@@ -104,20 +104,19 @@ export const Navbar: React.FC<NavbarProps> = ({
               href={SALON_INFO.telHref}
               aria-label="Call Salon"
               title="Call Salon"
-              className="btn btn-sm btn-square bg-white/90 hover:bg-[#C9B5E0]/50 text-[#00105B] border border-[#00105B]/10 rounded-xl glass-btn"
+              className="hidden lg:inline-flex btn btn-sm btn-square bg-white/90 hover:bg-[#C9B5E0]/50 text-[#00105B] border border-[#00105B]/10 rounded-xl glass-btn"
             >
               <Phone className="w-4 h-4 text-[#6061B6]" strokeWidth={2.1} />
             </a>
 
-            {/* Service Menu Book Button near Book Button */}
+            {/* Service Menu Book Button near Book Button (Desktop; mobile uses floating icon) */}
             <button
               type="button"
               onClick={onOpenServiceMenu}
-              className="btn btn-sm bg-[#C9B5E0]/55 hover:bg-[#C9B5E0]/85 text-[#00105B] font-bold text-xs tracking-wide rounded-xl glass-btn gold-border-btn px-3 sm:px-3.5"
+              className="hidden lg:inline-flex btn btn-sm bg-[#C9B5E0]/55 hover:bg-[#C9B5E0]/85 text-[#00105B] font-bold text-xs tracking-wide rounded-xl glass-btn gold-border-btn px-3.5"
             >
               <BookOpen className="w-3.5 h-3.5 text-[#6061B6]" strokeWidth={2} />
-              <span className="hidden sm:inline">Service Menu</span>
-              <span className="sm:hidden">Menu</span>
+              <span>Service Menu</span>
             </button>
 
             <button
