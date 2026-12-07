@@ -185,7 +185,7 @@ export const Footer: React.FC<FooterProps> = ({
                 <button
                   type="button"
                   onClick={onBookClick}
-                  className="btn bg-[#6061B6] hover:bg-[#5051a3] text-[#FCF9EC] font-bold text-xs uppercase rounded-xl glass-btn gold-border-btn w-full"
+                  className="btn bg-[#00105B] hover:bg-[#6061B6] text-[#FCF9EC] font-bold text-xs uppercase rounded-xl glass-btn gold-border-btn w-full"
                 >
                   Book Your Chair
                 </button>

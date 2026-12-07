@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import Lenis from 'lenis';
-import { Calendar, Heart } from 'lucide-react';
+import { Calendar, Heart, Users } from 'lucide-react';
 import { Navbar, PageView } from './components/Navbar';
 import { LoadingScreen } from './components/LoadingScreen';
 import { HeroSection } from './components/HeroSection';
@@ -328,11 +328,11 @@ export default function App() {
                     </BlurReveal>
                     <button
                       type="button"
-                      onClick={openBooking}
+                      onClick={() => handleNavigate('crew')}
                       className="btn bg-[#00105B] hover:bg-[#6061B6] text-[#FCF9EC] font-bold text-xs uppercase tracking-wider rounded-xl glass-btn gold-border-btn px-6"
                     >
-                      <Calendar className="w-4 h-4 text-[#D4AF37]" />
-                      <span>Book With Our Crew</span>
+                      <Users className="w-4 h-4 text-[#D4AF37]" />
+                      <span>Meet Our Crew</span>
                     </button>
                   </div>
                 </div>
