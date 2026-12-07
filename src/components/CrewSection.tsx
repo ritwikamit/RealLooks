@@ -11,7 +11,7 @@ export const CrewSection: React.FC<CrewSectionProps> = ({ onBookWithStylist }) =
   const crewMembers = STYLISTS.filter((s) => s.id !== 'any');
 
   return (
-    <section id="crew" className="py-10 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto scroll-mt-20">
+    <section id="crew" className="py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto scroll-mt-20">
       <BlurReveal className="text-center max-w-2xl mx-auto mb-8">
         <p className="font-script text-3xl sm:text-4xl text-[#6061B6] mb-1">
           The people behind every smile
@@ -25,11 +25,11 @@ export const CrewSection: React.FC<CrewSectionProps> = ({ onBookWithStylist }) =
         </p>
       </BlurReveal>
 
-      <div className="flex flex-wrap justify-center gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
         {crewMembers.map((member) => (
           <article
             key={member.id}
-            className="glass-surface rounded-2xl overflow-hidden shadow-[0_12px_28px_rgba(0,16,91,0.1)] border border-[#D4AF37]/45 w-[260px] sm:w-[210px] flex flex-col group"
+            className="glass-surface rounded-2xl overflow-hidden shadow-[0_12px_28px_rgba(0,16,91,0.1)] border border-[#D4AF37]/45 w-full max-w-[300px] sm:max-w-none mx-auto flex flex-col group"
           >
             <div className="relative aspect-[10/11] w-full overflow-hidden bg-[#00105B]/5">
               <img
