@@ -125,7 +125,10 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ showBuildingSection 
                 Finding Our Studio in Dani Bigha
               </h3>
               <p className="text-sm sm:text-base text-[#00105B]/80 leading-relaxed">
-                Look for our signboard right above Spykar and below Vayuputra Fitness Club in Dani Bigha, Aurangabad. Step up the stairs to a calm, air-conditioned space open every day from 9:00 AM to 9:00 PM.
+                Look for our signboard right above Spykar and below Vayuputra Fitness Club in Dani Bigha, Aurangabad, Bihar 824101. Step up the stairs to a calm, air-conditioned space open every day from 9:00 AM to 9:00 PM.
+              </p>
+              <p className="text-xs sm:text-sm text-[#00105B]/75 leading-relaxed">
+                Our only physical storefront is in Dani Bigha, Aurangabad, Bihar. Guests visiting for bridal makeup, Keratin, Hair Botox, or Nanoplastia also travel in easily by road from nearby towns across Aurangabad district including Deo, Obra, Barun, Madanpur, Rafiganj, Nabinagar, Daudnagar, Amba, and Kutumba, with parking available outside.
               </p>
               <a
                 href={SALON_INFO.mapsUrl}

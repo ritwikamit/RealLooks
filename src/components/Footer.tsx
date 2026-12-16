@@ -117,6 +117,11 @@ export const Footer: React.FC<FooterProps> = ({
                   </button>
                 </li>
                 <li>
+                  <button type="button" onClick={() => onNavigate?.('services')} className="hover:text-[#C9B5E0] cursor-pointer">
+                    Services &amp; Treatments
+                  </button>
+                </li>
+                <li>
                   <button type="button" onClick={() => onNavigate?.('cuts')} className="hover:text-[#C9B5E0] cursor-pointer">
                     Cuts & Videos
                   </button>

@@ -13,9 +13,6 @@ Allow: /
 User-agent: Applebot
 Allow: /
 
-User-agent: GPTBot
-Allow: /
-
 User-agent: OAI-SearchBot
 Allow: /
 
@@ -25,13 +22,4 @@ Allow: /
 User-agent: PerplexityBot
 Allow: /
 
-User-agent: ClaudeBot
-Allow: /
-
-User-agent: anthropic-ai
-Allow: /
-
-User-agent: Google-Extended
-Allow: /
-
-Sitemap: https://reallooks.in/sitemap.xml
+Sitemap: https://www.reallooks.in/sitemap.xml

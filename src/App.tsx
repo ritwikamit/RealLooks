@@ -7,8 +7,11 @@ import { HeroSection } from './components/HeroSection';
 import { StudioVibeSection } from './components/StudioVibeSection';
 import { ReelVideoCard } from './components/ReelVideoCard';
 import { GallerySection } from './components/GallerySection';
+import { ServicesPage } from './components/ServicesPage';
 import { CrewSection } from './components/CrewSection';
 import { ReviewUsSection } from './components/ReviewUsSection';
+import { ROUTE_META, canonicalUrlFor } from './config/seo';
+import { trackEvent } from './utils/analytics';
 import { AboutSection } from './components/AboutSection';
 import { TestimonialsSection } from './components/TestimonialsSection';
 import { FAQSection } from './components/FAQSection';
@@ -25,6 +28,7 @@ import { REEL_VIDEOS, SALON_PHOTOS, SALON_INFO } from './data/salonData';
 
 const VALID_PAGES: PageView[] = [
   'home',
+  'services',
   'cuts',
   'ambience',
   'crew',
@@ -36,56 +40,6 @@ const VALID_PAGES: PageView[] = [
   'cookies',
 ];
 
-const PAGE_META: Record<PageView, { title: string; description: string }> = {
-  home: {
-    title: 'Best Salon in Aurangabad, Bihar | Real Looks Unisex Salon — Best Salon Near Me',
-    description:
-      'Real Looks Unisex Salon is the best salon in Aurangabad, Bihar (4.9★ on Google) in Dani Bigha near Vayuputra Fitness Club. Best salon near me for haircuts, Keratin, Hair Botox, Korean facials, and HD bridal makeup.',
-  },
-  cuts: {
-    title: 'Haircuts, Fades & Bridal Reels | Best Salon in Aurangabad, Bihar — Real Looks',
-    description:
-      'Watch real haircut, beard fade, Keratin, Hair Botox, and HD bridal makeup transformations from Real Looks Unisex Salon — the best salon in Aurangabad, Bihar.',
-  },
-  ambience: {
-    title: 'Salon Studio & Bridal Room Photos | Best Salon Near Me in Aurangabad — Real Looks',
-    description:
-      'Tour Real Looks Unisex Salon in Dani Bigha, Aurangabad, Bihar: styling floor, private bridal makeup room, hair wash zone, and waiting lounge.',
-  },
-  crew: {
-    title: 'Meet Our Salon Crew | Best Salon in Aurangabad, Bihar — Real Looks',
-    description:
-      'Meet our hairstylists, barbers, beauticians, and bridal makeup artists at Real Looks Unisex Salon in Dani Bigha, Aurangabad, Bihar.',
-  },
-  review: {
-    title: 'Review Real Looks Unisex Salon | Best Salon in Aurangabad, Bihar',
-    description:
-      'Share your visit at Real Looks Unisex Salon in Dani Bigha, Aurangabad, Bihar — rated 4.9/5 on Google as the best salon near me.',
-  },
-  about: {
-    title: 'About Real Looks Unisex Salon | Best Salon in Aurangabad, Bihar',
-    description:
-      'Meet the team behind Real Looks Unisex Salon in Dani Bigha, Aurangabad, Bihar. Sanitized tools, genuine L’Oréal & O3+ brands, and 4.9★ care.',
-  },
-  contact: {
-    title: 'Visit & Book Appointment | Best Salon Near Me in Aurangabad, Bihar — Real Looks',
-    description:
-      'Find Real Looks Unisex Salon in Dani Bigha near Vayuputra Fitness Club, Aurangabad, Bihar 824101. Open daily 9 AM – 9 PM. Book your chair today.',
-  },
-  privacy: {
-    title: 'Privacy Policy | Real Looks Unisex Salon — Best Salon in Aurangabad, Bihar',
-    description: 'Privacy Policy for Real Looks Unisex Salon in Dani Bigha, Aurangabad, Bihar.',
-  },
-  terms: {
-    title: 'Terms & Conditions | Real Looks Unisex Salon — Best Salon in Aurangabad, Bihar',
-    description: 'Terms and Conditions for appointments and services at Real Looks Unisex Salon, Aurangabad, Bihar.',
-  },
-  cookies: {
-    title: 'Cookies Policy | Real Looks Unisex Salon — Best Salon in Aurangabad, Bihar',
-    description: 'Cookies Policy for Real Looks Unisex Salon in Dani Bigha, Aurangabad, Bihar.',
-  },
-};
-
 const pageFromLocation = (): PageView => {
   if (typeof window === 'undefined') return 'home';
   const queryPage = new URLSearchParams(window.location.search).get('page') as PageView | null;
@@ -94,8 +48,14 @@ const pageFromLocation = (): PageView => {
   return VALID_PAGES.includes(segment) ? segment : 'home';
 };
 
-export default function App() {
-  const [activePage, setActivePage] = useState<PageView>(pageFromLocation);
+interface AppProps {
+  initialPage?: PageView;
+}
+
+export default function App({ initialPage }: AppProps = {}) {
+  const [activePage, setActivePage] = useState<PageView>(
+    () => initialPage ?? pageFromLocation()
+  );
   const [selectedServiceId, setSelectedServiceId] = useState<string | null>(null);
   const [selectedStylistId, setSelectedStylistId] = useState<string | null>(null);
   const [isBookingOpen, setIsBookingOpen] = useState(false);
@@ -154,26 +114,27 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const meta = PAGE_META[activePage];
+    const meta = ROUTE_META[activePage];
+    const canonicalHref = canonicalUrlFor(activePage);
     document.title = meta.title;
     const setMeta = (selector: string, content: string) => {
       document.querySelector(selector)?.setAttribute('content', content);
     };
     setMeta('meta[name="description"]', meta.description);
+    setMeta('meta[name="keywords"]', meta.keywords);
+    setMeta('meta[name="robots"]', meta.robots);
+    setMeta('meta[name="googlebot"]', meta.robots);
+    setMeta('meta[property="og:url"]', canonicalHref);
     setMeta('meta[property="og:title"]', meta.title);
     setMeta('meta[property="og:description"]', meta.description);
     setMeta('meta[name="twitter:title"]', meta.title);
     setMeta('meta[name="twitter:description"]', meta.description);
-    const canonical = document.querySelector('link[rel="canonical"]');
-    if (canonical) {
-      const path = activePage === 'home' ? '/' : `/${activePage}`;
-      canonical.setAttribute('href', `${window.location.origin}${path}`);
-    }
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href', canonicalHref);
   }, [activePage]);
 
   const handleNavigate = (page: PageView) => {
     setActivePage(page);
-    const nextPath = page === 'home' ? '/' : `/${page}`;
+    const nextPath = ROUTE_META[page].path;
     if (window.location.pathname !== nextPath || window.location.search) {
       window.history.pushState(null, '', nextPath);
     }
@@ -181,6 +142,7 @@ export default function App() {
   };
 
   const openBooking = () => {
+    trackEvent('appointment_click', { source: activePage });
     setSelectedStylistId(null);
     setIsBookingOpen(true);
   };
@@ -404,6 +366,15 @@ export default function App() {
             <TestimonialsSection />
             <LocationContactSection />
           </>
+        )}
+
+        {activePage === 'services' && (
+          <div className="pt-6">
+            <ServicesPage
+              onSelectService={handleSelectService}
+              onOpenServiceMenu={() => setIsServiceMenuOpen(true)}
+            />
+          </div>
         )}
 
         {activePage === 'cuts' && (

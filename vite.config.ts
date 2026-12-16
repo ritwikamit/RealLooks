@@ -4,10 +4,7 @@ import path from 'path';
 import { defineConfig } from 'vite';
 
 export default defineConfig(() => {
-  const host =
-    process.env.VERCEL_PROJECT_PRODUCTION_URL ||
-    process.env.VERCEL_URL ||
-    'reallooks.in';
+  const host = 'www.reallooks.in';
   const siteUrl = host.startsWith('http') ? host : `https://${host}`;
 
   return {
