@@ -89,9 +89,11 @@ for (const page of ROUTES) {
     .map((s) => `  <script type="application/ld+json">${JSON.stringify(s)}</script>`)
     .join('\n');
 
+  // Remove existing JSON-LD scripts without touching Vite-injected <link rel="stylesheet"> or <script type="module">
+  pageHtml = pageHtml.replace(/\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '');
   pageHtml = pageHtml.replace(
-    /<!-- SEO \/ GEO \/ AEO Structured Data -->[\s\S]*?<\/head>/,
-    `<!-- SEO / GEO / AEO Structured Data -->\n${schemaTags}\n</head>`
+    '<!-- SEO / GEO / AEO Structured Data -->',
+    `<!-- SEO / GEO / AEO Structured Data -->\n${schemaTags}`
   );
 
   pageHtml = pageHtml.replace('<div id="root"></div>', `<div id="root">${html}</div>`);
