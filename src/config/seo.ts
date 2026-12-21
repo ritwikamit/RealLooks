@@ -16,11 +16,11 @@ export interface RouteSeoMeta {
 export const ROUTE_META: Record<PageView, RouteSeoMeta> = {
   home: {
     path: '/',
-    title: 'Real Looks Unisex Salon | Salon in Aurangabad, Bihar',
+    title: 'Real Looks Unisex Salon | Best Salon in Aurangabad, Bihar',
     description:
-      'Visit Real Looks Unisex Salon in Dani Bigha, Aurangabad, Bihar for professional haircuts, Keratin, Hair Botox, Nanoplastia, facials, bridal makeup and grooming. Open daily 9 AM – 9 PM.',
+      'Real Looks Unisex Salon (4.9/5 on Google) in Dani Bigha, Aurangabad, Bihar — a top-rated unisex salon near me for men’s & women’s haircuts, Keratin, Hair Botox, Nanoplastia, O3+ & Korean facials, nail art, and HD bridal makeup. Open daily 9 AM – 9 PM.',
     keywords:
-      'Real Looks Unisex Salon, salon in Aurangabad Bihar, unisex salon in Aurangabad Bihar, hair salon in Aurangabad, beauty salon in Aurangabad Bihar, Dani Bigha salon',
+      'best salon in Aurangabad, best salon in Aurangabad Bihar, best unisex salon near me, Real Looks Unisex Salon, salon in Aurangabad Bihar, unisex salon in Aurangabad Bihar, best hair salon in Aurangabad, beauty salon in Aurangabad Bihar, Dani Bigha salon, bridal makeup Aurangabad Bihar',
     robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
     breadcrumbLabel: 'Home',
   },
@@ -141,10 +141,15 @@ export function buildSalonEntitySchema() {
     '@type': ['HairSalon', 'BeautySalon'],
     '@id': SALON_ENTITY_ID,
     name: SALON_INFO.name,
-    alternateName: ['Real Looks Salon', 'Real Looks Aurangabad'],
+    alternateName: [
+      'Real Looks Salon',
+      'Real Looks Aurangabad',
+      'Real Looks Salon Dani Bigha',
+      'Best Unisex Salon in Aurangabad Bihar',
+    ],
     slogan: SALON_INFO.tagline,
     description:
-      'Real Looks Unisex Salon is a hair and beauty salon in Dani Bigha, Aurangabad, Bihar offering men’s and women’s haircuts, hair treatments, facials, nail care, and bridal makeup.',
+      'Real Looks Unisex Salon is a top-rated (4.9/5 on Google) hair and beauty salon in Dani Bigha, Aurangabad, Bihar, offering men’s and women’s haircuts, beard styling, Keratin, Hair Botox, Nanoplastia, O3+ & Korean facials, nail care, and private HD bridal makeup.',
     url: `${CANONICAL_ORIGIN}/`,
     logo: {
       '@type': 'ImageObject',

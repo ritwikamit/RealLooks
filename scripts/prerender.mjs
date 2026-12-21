@@ -22,6 +22,7 @@ const ROUTES = [
   'privacy',
   'terms',
   'cookies',
+  'admin',
 ];
 
 function escapeAttr(str) {
