@@ -9,7 +9,7 @@ import {
   sendJson,
   setSessionCookie,
   verifyCredentials,
-} from '../_lib/auth';
+} from '../_lib/auth.js';
 
 export default async function handler(
   req: IncomingMessage & { body?: unknown },

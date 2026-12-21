@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import type { IncomingMessage, ServerResponse } from 'http';
-import { readJsonBody, requireAdmin, sendJson } from '../_lib/auth';
-import { getStoredCmsContent, saveStoredCmsContent } from '../_lib/store';
+import { readJsonBody, requireAdmin, sendJson } from '../_lib/auth.js';
+import { getStoredCmsContent, saveStoredCmsContent } from '../_lib/store.js';
 
 function extractCloudinaryUrls(obj: unknown, cloudName: string, out = new Set<string>()): Set<string> {
   if (!obj) return out;

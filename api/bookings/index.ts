@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'http';
-import { readJsonBody, requireAdmin, sendJson } from '../_lib/auth';
-import { getStoredBookings, saveStoredBookings } from '../_lib/store';
+import { readJsonBody, requireAdmin, sendJson } from '../_lib/auth.js';
+import { getStoredBookings, saveStoredBookings } from '../_lib/store.js';
 
 export default async function handler(
   req: IncomingMessage & { body?: unknown },

@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'http';
-import { getSessionInfo, sendJson } from '../_lib/auth';
-import { getStorageMode } from '../_lib/store';
+import { getSessionInfo, sendJson } from '../_lib/auth.js';
+import { getStorageMode } from '../_lib/store.js';
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
   if (req.method !== 'GET') {

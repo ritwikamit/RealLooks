@@ -5,7 +5,7 @@ import {
   requireAdmin,
   sendJson,
   setSessionCookie,
-} from '../_lib/auth';
+} from '../_lib/auth.js';
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
   if (req.method !== 'POST') {

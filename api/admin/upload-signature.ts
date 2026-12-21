@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import type { IncomingMessage, ServerResponse } from 'http';
-import { requireAdmin, sendJson } from '../_lib/auth';
+import { requireAdmin, sendJson } from '../_lib/auth.js';
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
   if (req.method !== 'POST') {
