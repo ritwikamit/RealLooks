@@ -117,7 +117,12 @@ export default async function handler(
       if (!body?.content || typeof body.content !== 'object') {
         return sendJson(res, 400, { error: 'Invalid content payload' });
       }
-      const prevContent = await getStoredCmsContent();
+      let prevContent: Record<string, unknown> | null = null;
+      try {
+        prevContent = await getStoredCmsContent();
+      } catch {
+        prevContent = null;
+      }
       const nextContent = {
         ...body.content,
         updatedAt: new Date().toISOString(),
@@ -125,8 +130,9 @@ export default async function handler(
       await saveStoredCmsContent(nextContent);
       const cleanedAssets = await deleteUnusedCloudinaryAssets(prevContent, nextContent);
       return sendJson(res, 200, { ok: true, content: nextContent, cleanedAssets });
-    } catch {
-      return sendJson(res, 500, { error: 'Failed to save CMS content' });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Unknown error';
+      return sendJson(res, 500, { error: `Failed to save CMS content (${msg})` });
     }
   }
 

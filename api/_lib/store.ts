@@ -10,13 +10,20 @@ interface LocalStore {
   bookings?: unknown[];
 }
 
+function cleanEnv(val: string | undefined): string {
+  return (val || '').trim().replace(/^["']|["']$/g, '').trim();
+}
+
 function hasUpstash(): boolean {
-  return Boolean(process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN);
+  return Boolean(
+    cleanEnv(process.env.UPSTASH_REDIS_REST_URL) &&
+      cleanEnv(process.env.UPSTASH_REDIS_REST_TOKEN)
+  );
 }
 
 async function upstashCmd<T = unknown>(command: unknown[]): Promise<T | null> {
-  const url = process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  const url = cleanEnv(process.env.UPSTASH_REDIS_REST_URL);
+  const token = cleanEnv(process.env.UPSTASH_REDIS_REST_TOKEN);
   if (!url || !token) return null;
 
   const res = await fetch(url, {
@@ -28,7 +35,8 @@ async function upstashCmd<T = unknown>(command: unknown[]): Promise<T | null> {
     body: JSON.stringify(command),
   });
   if (!res.ok) throw new Error(`Upstash error ${res.status}`);
-  const data = (await res.json()) as { result?: T };
+  const data = (await res.json()) as { result?: T; error?: string };
+  if (data.error) throw new Error(`Upstash command error: ${data.error}`);
   return data.result ?? null;
 }
 
