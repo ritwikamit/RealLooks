@@ -3,7 +3,7 @@ import { Menu, X, Calendar, Phone, BookOpen } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { SALON_INFO } from '../data/salonData';
 
-export type PageView = 'home' | 'services' | 'cuts' | 'ambience' | 'crew' | 'review' | 'about' | 'contact' | 'privacy' | 'terms' | 'cookies';
+export type PageView = 'home' | 'services' | 'cuts' | 'ambience' | 'crew' | 'review' | 'about' | 'contact' | 'privacy' | 'terms' | 'cookies' | 'admin';
 
 interface NavbarProps {
   activePage: PageView;

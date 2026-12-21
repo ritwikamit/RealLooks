@@ -15,9 +15,13 @@ export const ReelVideoCard: React.FC<ReelVideoCardProps> = ({ reel, className = 
   const [isMuted, setIsMuted] = useState(true);
   const [shouldLoad, setShouldLoad] = useState(false);
 
-  const posterUrl = reel.videoUrl
-    .replace('/videos/', '/videos/posters/')
-    .replace('.mp4', '.webp');
+  const posterUrl =
+    reel.posterUrl ||
+    (reel.videoUrl.startsWith('/videos/')
+      ? reel.videoUrl.replace('/videos/', '/videos/posters/').replace('.mp4', '.webp')
+      : undefined);
+
+  const isLandscape = reel.orientation === 'landscape';
 
   useEffect(() => {
     const onOtherUnmute = (e: Event) => {
@@ -83,7 +87,11 @@ export const ReelVideoCard: React.FC<ReelVideoCardProps> = ({ reel, className = 
   return (
     <article
       ref={containerRef}
-      className={`relative rounded-2xl overflow-hidden border border-[#C9B5E0]/45 shadow-[0_14px_34px_rgba(0,16,91,0.12)] bg-[#00105B] w-full max-w-[270px] sm:max-w-[300px] mx-auto aspect-[9/12] max-h-[380px] group ${className}`}
+      className={`relative rounded-2xl overflow-hidden border border-[#C9B5E0]/45 shadow-[0_14px_34px_rgba(0,16,91,0.12)] bg-[#00105B] w-full ${
+        isLandscape
+          ? 'max-w-[340px] sm:max-w-[380px] aspect-video'
+          : 'max-w-[270px] sm:max-w-[300px] aspect-[9/12] max-h-[380px]'
+      } mx-auto group ${className}`}
     >
       <video
         ref={videoRef}

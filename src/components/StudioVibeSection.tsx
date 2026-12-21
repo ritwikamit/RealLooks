@@ -1,7 +1,8 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { Calendar, MapPin, ShieldCheck, Clock } from 'lucide-react';
-import { REEL_VIDEOS, buildWhatsAppUrl } from '../data/salonData';
+import { buildWhatsAppUrl } from '../data/salonData';
+import { useCms } from '../cms/CmsContext';
 import { ReelVideoCard } from './ReelVideoCard';
 import { WhatsAppIcon } from './WhatsAppIcon';
 import { BlurReveal } from './BlurReveal';
@@ -11,7 +12,8 @@ interface StudioVibeSectionProps {
 }
 
 export const StudioVibeSection: React.FC<StudioVibeSectionProps> = ({ onBookClick }) => {
-  const studioReel = REEL_VIDEOS.find((r) => r.id === 'reel-feature');
+  const { content } = useCms();
+  const studioReel = content.reels.find((r) => r.id === 'reel-feature');
   if (!studioReel) return null;
 
   return (
@@ -35,15 +37,15 @@ export const StudioVibeSection: React.FC<StudioVibeSectionProps> = ({ onBookClic
               </p>
 
               <h2 className="text-3xl sm:text-4xl font-extrabold text-[#00105B] tracking-tight leading-tight mt-2">
-                Step Inside Real Looks, Dani Bigha
+                {content.studioVibeHeading}
               </h2>
 
               <p className="text-sm sm:text-base text-[#00105B]/80 leading-relaxed mt-3">
-                Walking into a salon shouldn’t feel loud or hurried. We built a calm, air-conditioned space in Aurangabad where you can sit down, take a breath, and talk openly about what you want, whether it’s a quick trim before an interview or getting ready for your wedding day.
+                {content.studioVibeLead}
               </p>
 
               <p className="text-sm text-[#00105B]/75 leading-relaxed mt-2">
-                When you leave our chair, we want you to feel lighter, sharper, and completely comfortable in your own skin.
+                {content.studioVibeBody}
               </p>
             </BlurReveal>
 

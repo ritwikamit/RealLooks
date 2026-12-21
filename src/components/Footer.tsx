@@ -1,6 +1,7 @@
 import React from 'react';
 import { MapPin, Phone, Clock, Instagram, Facebook, ArrowUpRight } from 'lucide-react';
-import { SALON_INFO, SALON_PHOTOS, buildWhatsAppUrl } from '../data/salonData';
+import { SALON_INFO, buildWhatsAppUrl } from '../data/salonData';
+import { useCms } from '../cms/CmsContext';
 import { PageView } from './Navbar';
 import { WhatsAppIcon } from './WhatsAppIcon';
 
@@ -15,12 +16,13 @@ export const Footer: React.FC<FooterProps> = ({
   onBookClick,
   onOpenServiceMenu,
 }) => {
+  const { content } = useCms();
   return (
     <footer className="w-full px-4 sm:px-6 lg:px-8 pt-8 pb-24 lg:pb-10">
       <div className="relative max-w-7xl mx-auto rounded-3xl overflow-hidden text-[#FCF9EC] shadow-[0_24px_60px_rgba(0,16,91,0.18)]">
         {/* New real ambience background photo */}
         <img
-          src={SALON_PHOTOS.footerBg}
+          src={content.photos.footerBg}
           alt=""
           aria-hidden="true"
           decoding="async"
@@ -229,6 +231,14 @@ export const Footer: React.FC<FooterProps> = ({
               >
                 Cookies Policy
               </button>
+              <a
+                href="/admin"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-[#D4AF37] underline cursor-pointer text-white/80 font-semibold"
+              >
+                Admin Login
+              </a>
             </div>
 
             {/* Designed & Developed by AccustomLabs */}

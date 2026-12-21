@@ -1,6 +1,6 @@
 import React from 'react';
 import { Calendar } from 'lucide-react';
-import { STYLISTS } from '../data/salonData';
+import { useCms } from '../cms/CmsContext';
 import { BlurReveal } from './BlurReveal';
 
 interface CrewSectionProps {
@@ -8,7 +8,8 @@ interface CrewSectionProps {
 }
 
 export const CrewSection: React.FC<CrewSectionProps> = ({ onBookWithStylist }) => {
-  const crewMembers = STYLISTS.filter((s) => s.id !== 'any');
+  const { content } = useCms();
+  const crewMembers = content.stylists.filter((s) => s.id !== 'any');
 
   return (
     <section id="crew" className="py-10 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto scroll-mt-20">

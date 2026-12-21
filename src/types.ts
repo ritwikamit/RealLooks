@@ -75,6 +75,8 @@ export interface ReelItem {
   category: 'feature' | 'hair' | 'grooming' | 'bridal';
   categoryLabel: string;
   videoUrl: string;
+  posterUrl?: string;
+  orientation?: 'portrait' | 'landscape';
   description: string;
   featuredOnHome?: boolean;
 }
@@ -91,4 +93,57 @@ export interface GalleryItem {
 export interface FAQItem {
   question: string;
   answer: string;
+}
+
+export interface CmsContent {
+  heroVideoUrl: string;
+  heroPosterUrl: string;
+  heroTagline: string;
+  heroSubtitle: string;
+  studioVibeHeading: string;
+  studioVibeLead: string;
+  studioVibeBody: string;
+  bridalHeading: string;
+  bridalBody: string;
+  crewSpotlightHeading: string;
+  crewSpotlightBody: string;
+  aboutHeading: string;
+  aboutBody: string;
+  aboutBuildingHeading: string;
+  aboutBuildingBody: string;
+  visitHeading: string;
+  visitSubtitle: string;
+  visitAddress: string;
+  visitShortAddress: string;
+  visitHours: string;
+  photos: {
+    crewMain: string;
+    frontMain: string;
+    frontLocation: string;
+    reception: string;
+    waiting: string;
+    haircare: string;
+    makeup1: string;
+    makeup2: string;
+    footerBg: string;
+  };
+  reels: ReelItem[];
+  gallery: GalleryItem[];
+  stylists: Stylist[];
+  reviews: ReviewItem[];
+  updatedAt?: string;
+}
+
+export interface BookingEnquiry {
+  id: string;
+  serviceName: string;
+  servicePrice?: number;
+  stylistId: string;
+  stylistName: string;
+  date: string;
+  time: string;
+  customerName: string;
+  phone: string;
+  status: 'SENT_WHATSAPP' | 'CONFIRMED' | 'COMPLETED';
+  createdAt: string;
 }

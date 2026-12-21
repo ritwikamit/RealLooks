@@ -1,10 +1,11 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { CheckCircle2 } from 'lucide-react';
-import { REVIEWS } from '../data/salonData';
+import { useCms } from '../cms/CmsContext';
 import { BlurReveal } from './BlurReveal';
 
 export const TestimonialsSection: React.FC = () => {
+  const { content } = useCms();
   return (
     <motion.section
       id="reviews"
@@ -27,7 +28,7 @@ export const TestimonialsSection: React.FC = () => {
       </BlurReveal>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-        {REVIEWS.map((rev) => (
+        {content.reviews.map((rev) => (
           <article
             key={rev.id}
             className="p-5 rounded-2xl glass-surface flex flex-col justify-between gap-4"

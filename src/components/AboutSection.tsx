@@ -1,7 +1,8 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { ShieldCheck, Award, HeartHandshake, MapPin, Navigation } from 'lucide-react';
-import { SALON_INFO, SALON_PHOTOS } from '../data/salonData';
+import { SALON_INFO } from '../data/salonData';
+import { useCms } from '../cms/CmsContext';
 import { BlurReveal } from './BlurReveal';
 
 interface AboutSectionProps {
@@ -9,6 +10,7 @@ interface AboutSectionProps {
 }
 
 export const AboutSection: React.FC<AboutSectionProps> = ({ showBuildingSection = false }) => {
+  const { content } = useCms();
   return (
     <motion.section
       id="about"
@@ -23,7 +25,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ showBuildingSection 
           <div className="lg:col-span-5 space-y-4">
             <div className="rounded-2xl overflow-hidden shadow-md aspect-[4/3]">
               <img
-                src={SALON_PHOTOS.reception}
+                src={content.photos.reception}
                 alt="Real Looks Unisex Salon Reception in Dani Bigha, Aurangabad"
                 className="w-full h-full object-cover"
                 loading="lazy"
@@ -55,17 +57,17 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ showBuildingSection 
 
               {showBuildingSection ? (
                 <h1 className="text-3xl sm:text-4xl font-extrabold text-[#00105B] leading-tight mt-2">
-                  Built Around Listening & Honest Craft
+                  {content.aboutHeading}
                   <span className="sr-only"> — Best Unisex Salon in Aurangabad, Bihar</span>
                 </h1>
               ) : (
                 <h2 className="text-3xl sm:text-4xl font-extrabold text-[#00105B] leading-tight mt-2">
-                  Built Around Listening & Honest Craft
+                  {content.aboutHeading}
                 </h2>
               )}
 
               <p className="text-sm sm:text-base text-[#00105B]/80 leading-relaxed mt-3">
-                Right near Vayuputra Fitness Club in Dani Bigha, Aurangabad, we bring together modern hairdressing, beard craft, and gentle skin care, without the rush.
+                {content.aboutBody}
               </p>
             </BlurReveal>
 
@@ -110,7 +112,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ showBuildingSection 
             <div className="lg:col-span-5 flex justify-center">
               <div className="rounded-2xl overflow-hidden shadow-md max-w-xs w-full aspect-[3/4] border border-white/80">
                 <img
-                  src={SALON_PHOTOS.frontLocation}
+                  src={content.photos.frontLocation}
                   alt="Real Looks Unisex Salon Building Exterior in Dani Bigha, Aurangabad"
                   className="w-full h-full object-cover"
                   loading="lazy"
@@ -122,10 +124,10 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ showBuildingSection 
             <div className="lg:col-span-7 space-y-4">
               <p className="font-script text-3xl text-[#6061B6]">Easy to spot from the road</p>
               <h3 className="text-2xl sm:text-3xl font-extrabold text-[#00105B]">
-                Finding Our Studio in Dani Bigha
+                {content.aboutBuildingHeading}
               </h3>
               <p className="text-sm sm:text-base text-[#00105B]/80 leading-relaxed">
-                Look for our signboard right above Spykar and below Vayuputra Fitness Club in Dani Bigha, Aurangabad, Bihar 824101. Step up the stairs to a calm, air-conditioned space open every day from 9:00 AM to 9:00 PM.
+                {content.aboutBuildingBody}
               </p>
               <p className="text-xs sm:text-sm text-[#00105B]/75 leading-relaxed">
                 Our only physical storefront is in Dani Bigha, Aurangabad, Bihar. Guests visiting for bridal makeup, Keratin, Hair Botox, or Nanoplastia also travel in easily by road from nearby towns across Aurangabad district including Deo, Obra, Barun, Madanpur, Rafiganj, Nabinagar, Daudnagar, Amba, and Kutumba, with parking available outside.

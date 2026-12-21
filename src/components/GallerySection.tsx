@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { REEL_VIDEOS, GALLERY_ITEMS } from '../data/salonData';
+import { useCms } from '../cms/CmsContext';
 import { ReelVideoCard } from './ReelVideoCard';
 import { BlurReveal } from './BlurReveal';
 
@@ -21,13 +21,14 @@ const AMBIENCE_TABS = [
 ];
 
 export const GallerySection: React.FC<GallerySectionProps> = ({ mode }) => {
+  const { content } = useCms();
   const [filter, setFilter] = useState<string>('all');
 
-  const allReels = REEL_VIDEOS.filter((reel) => reel.id !== 'reel-feature');
+  const allReels = content.reels.filter((reel) => reel.id !== 'reel-feature');
   const filteredReels =
     filter === 'all' ? allReels : allReels.filter((r) => r.category === filter);
 
-  const filteredPhotos = GALLERY_ITEMS.filter((item) => {
+  const filteredPhotos = content.gallery.filter((item) => {
     if (filter === 'all') return true;
     if (filter === 'ambience') return item.category === 'ambience';
     return item.category !== 'ambience';

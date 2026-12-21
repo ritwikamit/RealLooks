@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Calendar, Clock, Phone, CheckCircle2, MapPin, User } from 'lucide-react';
-import { SERVICES, STYLISTS, TIME_SLOTS, SALON_INFO, buildWhatsAppUrl } from '../data/salonData';
+import { SERVICES, TIME_SLOTS, SALON_INFO, buildWhatsAppUrl } from '../data/salonData';
+import { useCms } from '../cms/CmsContext';
 import { BookingRequest, ServiceItem, Stylist } from '../types';
 import { WhatsAppIcon } from './WhatsAppIcon';
 
@@ -15,8 +16,10 @@ export const AppointmentScheduler: React.FC<AppointmentSchedulerProps> = ({
   initialStylistId,
   onBookingSuccess,
 }) => {
+  const { content } = useCms();
+  const stylistsList = content.stylists;
   const [selectedService, setSelectedService] = useState<ServiceItem>(SERVICES[0]);
-  const [selectedStylist, setSelectedStylist] = useState<Stylist>(STYLISTS[0]);
+  const [selectedStylist, setSelectedStylist] = useState<Stylist>(stylistsList[0]);
 
   const today = new Date();
   const tomorrow = new Date(today);
@@ -40,12 +43,12 @@ export const AppointmentScheduler: React.FC<AppointmentSchedulerProps> = ({
 
   useEffect(() => {
     if (initialStylistId) {
-      const found = STYLISTS.find((st) => st.id === initialStylistId);
+      const found = stylistsList.find((st) => st.id === initialStylistId);
       if (found) setSelectedStylist(found);
     } else {
-      setSelectedStylist(STYLISTS[0]);
+      setSelectedStylist(stylistsList[0]);
     }
-  }, [initialStylistId]);
+  }, [initialStylistId, stylistsList]);
 
   const buildBookingMessage = (booking: BookingRequest) =>
     `Hello Real Looks Unisex Salon! I'd like to book an appointment:\n\n` +
@@ -88,6 +91,17 @@ export const AppointmentScheduler: React.FC<AppointmentSchedulerProps> = ({
 
     setSubmitted(booking);
     onBookingSuccess?.(booking);
+
+    try {
+      fetch('/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        keepalive: true,
+        body: JSON.stringify(booking),
+      }).catch(() => {});
+    } catch {
+      // Ignore tracking errors
+    }
 
     const waUrl = buildWhatsAppUrl(buildBookingMessage(booking));
     const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
@@ -201,12 +215,12 @@ export const AppointmentScheduler: React.FC<AppointmentSchedulerProps> = ({
           <select
             value={selectedStylist.id}
             onChange={(e) => {
-              const found = STYLISTS.find((st) => st.id === e.target.value);
+              const found = stylistsList.find((st) => st.id === e.target.value);
               if (found) setSelectedStylist(found);
             }}
             className="select select-bordered w-full bg-white/90 border border-[#00105B]/15 rounded-xl text-sm font-semibold text-[#00105B]"
           >
-            {STYLISTS.map((st) => (
+            {stylistsList.map((st) => (
               <option key={st.id} value={st.id}>
                 {st.id === 'any' ? st.name : `${st.name} (${st.role})`}
               </option>

@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import Lenis from 'lenis';
 import { Calendar, Heart, Users } from 'lucide-react';
+import { CmsProvider, useCms } from './cms/CmsContext';
 import { Navbar, PageView } from './components/Navbar';
 import { LoadingScreen } from './components/LoadingScreen';
 import { HeroSection } from './components/HeroSection';
@@ -24,7 +25,11 @@ import { ServicesBookModal } from './components/ServicesBookModal';
 import { CookieBanner } from './components/CookieBanner';
 import { LegalPage } from './components/LegalPage';
 import { BlurReveal } from './components/BlurReveal';
-import { REEL_VIDEOS, SALON_PHOTOS, SALON_INFO } from './data/salonData';
+import { SALON_INFO } from './data/salonData';
+
+const AdminDashboard = React.lazy(() =>
+  import('./components/AdminDashboard').then((m) => ({ default: m.AdminDashboard }))
+);
 
 const VALID_PAGES: PageView[] = [
   'home',
@@ -38,6 +43,7 @@ const VALID_PAGES: PageView[] = [
   'privacy',
   'terms',
   'cookies',
+  'admin',
 ];
 
 const pageFromLocation = (): PageView => {
@@ -52,7 +58,8 @@ interface AppProps {
   initialPage?: PageView;
 }
 
-export default function App({ initialPage }: AppProps = {}) {
+function AppShell({ initialPage }: AppProps = {}) {
+  const { content } = useCms();
   const [activePage, setActivePage] = useState<PageView>(
     () => initialPage ?? pageFromLocation()
   );
@@ -61,8 +68,8 @@ export default function App({ initialPage }: AppProps = {}) {
   const [isBookingOpen, setIsBookingOpen] = useState(false);
   const [isServiceMenuOpen, setIsServiceMenuOpen] = useState(false);
 
-  const bridalReel = REEL_VIDEOS.find((r) => r.id === 'reel-bridal-1');
-  const featuredCutReels = REEL_VIDEOS.filter(
+  const bridalReel = content.reels.find((r) => r.id === 'reel-bridal-1');
+  const featuredCutReels = content.reels.filter(
     (r) => r.id !== 'reel-feature' && r.id !== 'reel-bridal-1'
   ).slice(0, 3);
 
@@ -157,16 +164,20 @@ export default function App({ initialPage }: AppProps = {}) {
     setIsBookingOpen(true);
   };
 
+  const isAdminPage = activePage === 'admin';
+
   return (
     <div className="min-h-screen w-full flex flex-col bg-[#FCF9EC] text-[#00105B]">
-      <LoadingScreen />
+      {!isAdminPage && <LoadingScreen />}
 
-      <Navbar
-        activePage={activePage}
-        onNavigate={handleNavigate}
-        onBookClick={openBooking}
-        onOpenServiceMenu={() => setIsServiceMenuOpen(true)}
-      />
+      {!isAdminPage && (
+        <Navbar
+          activePage={activePage}
+          onNavigate={handleNavigate}
+          onBookClick={openBooking}
+          onOpenServiceMenu={() => setIsServiceMenuOpen(true)}
+        />
+      )}
 
       <main className="flex-1 w-full">
         {activePage === 'home' && (
@@ -189,17 +200,17 @@ export default function App({ initialPage }: AppProps = {}) {
                           For the mornings you remember forever
                         </p>
                         <h2 className="text-3xl sm:text-4xl font-extrabold text-[#00105B] tracking-tight leading-tight mt-2">
-                          Bridal, HD & Airbrush Makeup
+                          {content.bridalHeading}
                         </h2>
                         <p className="text-sm sm:text-base text-[#00105B]/80 leading-relaxed mt-3">
-                          A calm, private makeup room where everything moves at your pace, from soft natural looks to reception HD glam and draping.
+                          {content.bridalBody}
                         </p>
                       </BlurReveal>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
                         <div className="rounded-2xl overflow-hidden aspect-[4/3] shadow-sm border border-white/70">
                           <img
-                            src={SALON_PHOTOS.makeup1}
+                            src={content.photos.makeup1}
                             alt="Real Looks Private Bridal Makeup Room"
                             className="w-full h-full object-cover"
                             loading="lazy"
@@ -208,7 +219,7 @@ export default function App({ initialPage }: AppProps = {}) {
                         </div>
                         <div className="rounded-2xl overflow-hidden aspect-[4/3] shadow-sm border border-white/70">
                           <img
-                            src={SALON_PHOTOS.makeup2}
+                            src={content.photos.makeup2}
                             alt="Real Looks Bridal Vanity and Dressing Suite"
                             className="w-full h-full object-cover"
                             loading="lazy"
@@ -269,7 +280,7 @@ export default function App({ initialPage }: AppProps = {}) {
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                   <div className="lg:col-span-6 rounded-2xl overflow-hidden aspect-[4/3] shadow-md border border-white/80">
                     <img
-                      src={SALON_PHOTOS.crewMain}
+                      src={content.photos.crewMain}
                       alt="Real Looks Unisex Salon Crew in Aurangabad"
                       className="w-full h-full object-cover"
                       loading="lazy"
@@ -279,13 +290,13 @@ export default function App({ initialPage }: AppProps = {}) {
                   <div className="lg:col-span-6 space-y-4">
                     <BlurReveal>
                       <p className="font-script text-3xl sm:text-4xl text-[#6061B6]">
-                        {SALON_INFO.tagline}
+                        {content.heroTagline}
                       </p>
                       <h2 className="text-3xl sm:text-4xl font-extrabold text-[#00105B] tracking-tight mt-2">
-                        The People Behind Every Smile
+                        {content.crewSpotlightHeading}
                       </h2>
                       <p className="text-sm sm:text-base text-[#00105B]/80 leading-relaxed mt-3">
-                        Friendly stylists who remember how you like your fade and take the time to get every detail right.
+                        {content.crewSpotlightBody}
                       </p>
                     </BlurReveal>
                     <button
@@ -325,7 +336,7 @@ export default function App({ initialPage }: AppProps = {}) {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
                 <div className="rounded-2xl overflow-hidden aspect-[4/3] relative shadow-sm">
                   <img
-                    src={SALON_PHOTOS.reception}
+                    src={content.photos.reception}
                     alt="Real Looks Reception Desk"
                     className="w-full h-full object-cover"
                     loading="lazy"
@@ -337,7 +348,7 @@ export default function App({ initialPage }: AppProps = {}) {
                 </div>
                 <div className="rounded-2xl overflow-hidden aspect-[4/3] relative shadow-sm">
                   <img
-                    src={SALON_PHOTOS.waiting}
+                    src={content.photos.waiting}
                     alt="Real Looks Waiting Lounge"
                     className="w-full h-full object-cover"
                     loading="lazy"
@@ -349,7 +360,7 @@ export default function App({ initialPage }: AppProps = {}) {
                 </div>
                 <div className="rounded-2xl overflow-hidden aspect-[4/3] relative shadow-sm">
                   <img
-                    src={SALON_PHOTOS.haircare}
+                    src={content.photos.haircare}
                     alt="Real Looks Hair Wash & Spa Zone"
                     className="w-full h-full object-cover"
                     loading="lazy"
@@ -418,29 +429,53 @@ export default function App({ initialPage }: AppProps = {}) {
         {(activePage === 'privacy' || activePage === 'terms' || activePage === 'cookies') && (
           <LegalPage type={activePage} onBack={() => handleNavigate('home')} />
         )}
+
+        {activePage === 'admin' && (
+          <Suspense
+            fallback={
+              <div className="py-16 text-center text-sm font-bold text-[#00105B]">
+                Loading Admin CMS...
+              </div>
+            }
+          >
+            <AdminDashboard />
+          </Suspense>
+        )}
       </main>
 
-      <Footer
-        onNavigate={handleNavigate}
-        onBookClick={openBooking}
-        onOpenServiceMenu={() => setIsServiceMenuOpen(true)}
-      />
-      <MobileStickyBar onBookClick={openBooking} />
-      <ScrollProgressButton onOpenServiceMenu={() => setIsServiceMenuOpen(true)} />
-      <CookieBanner onOpenCookiesPolicy={() => handleNavigate('cookies')} />
+      {!isAdminPage && (
+        <>
+          <Footer
+            onNavigate={handleNavigate}
+            onBookClick={openBooking}
+            onOpenServiceMenu={() => setIsServiceMenuOpen(true)}
+          />
+          <MobileStickyBar onBookClick={openBooking} />
+          <ScrollProgressButton onOpenServiceMenu={() => setIsServiceMenuOpen(true)} />
+          <CookieBanner onOpenCookiesPolicy={() => handleNavigate('cookies')} />
 
-      <BookingModal
-        isOpen={isBookingOpen}
-        onClose={() => setIsBookingOpen(false)}
-        initialServiceId={selectedServiceId}
-        initialStylistId={selectedStylistId}
-      />
+          <BookingModal
+            isOpen={isBookingOpen}
+            onClose={() => setIsBookingOpen(false)}
+            initialServiceId={selectedServiceId}
+            initialStylistId={selectedStylistId}
+          />
 
-      <ServicesBookModal
-        isOpen={isServiceMenuOpen}
-        onClose={() => setIsServiceMenuOpen(false)}
-        onBookService={openBooking}
-      />
+          <ServicesBookModal
+            isOpen={isServiceMenuOpen}
+            onClose={() => setIsServiceMenuOpen(false)}
+            onBookService={openBooking}
+          />
+        </>
+      )}
     </div>
+  );
+}
+
+export default function App(props: AppProps = {}) {
+  return (
+    <CmsProvider>
+      <AppShell {...props} />
+    </CmsProvider>
   );
 }

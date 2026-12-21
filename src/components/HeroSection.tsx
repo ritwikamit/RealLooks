@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Calendar, Scissors, MapPin, Clock, Phone, CheckCircle2 } from 'lucide-react';
-import { HERO_REEL_URL, SALON_INFO } from '../data/salonData';
+import { SALON_INFO } from '../data/salonData';
+import { useCms } from '../cms/CmsContext';
 
 interface HeroSectionProps {
   onStartBooking: () => void;
@@ -14,6 +15,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   onStartBooking,
   onExploreCuts,
 }) => {
+  const { content } = useCms();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [wordIndex, setWordIndex] = useState(0);
@@ -55,8 +57,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       >
         <video
           ref={videoRef}
-          src={HERO_REEL_URL}
-          poster="/videos/posters/hero-reel.webp"
+          src={content.heroVideoUrl}
+          poster={content.heroPosterUrl}
           autoPlay
           muted
           loop
@@ -76,7 +78,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           className="relative z-10 max-w-3xl w-full text-center flex flex-col items-center gap-4 sm:gap-5"
         >
           <p className="font-script text-3xl sm:text-4xl text-[#C9B5E0] drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)]">
-            {SALON_INFO.tagline}
+            {content.heroTagline}
           </p>
 
           <h1 className="font-luxury flex flex-col items-center tracking-wide leading-[1.02]">
@@ -119,7 +121,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </h1>
 
           <p className="text-sm sm:text-base text-[#FCF9EC]/92 max-w-xl leading-relaxed font-medium drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)]">
-            Clean cuts, beard craft, skin care & bridal makeup in Dani Bigha, Aurangabad.
+            {content.heroSubtitle}
           </p>
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 w-full sm:w-auto pt-1">

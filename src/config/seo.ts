@@ -120,6 +120,14 @@ export const ROUTE_META: Record<PageView, RouteSeoMeta> = {
     robots: 'noindex, follow',
     breadcrumbLabel: 'Cookies Policy',
   },
+  admin: {
+    path: '/admin',
+    title: 'Admin CMS | Real Looks Unisex Salon',
+    description: 'Admin content management and WhatsApp booking watch for Real Looks Unisex Salon.',
+    keywords: 'Real Looks CMS',
+    robots: 'noindex, nofollow',
+    breadcrumbLabel: 'Admin',
+  },
 };
 
 export function canonicalUrlFor(page: PageView): string {

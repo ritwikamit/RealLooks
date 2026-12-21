@@ -1,7 +1,8 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { MapPin, Phone, Clock, Instagram, Facebook, Navigation, QrCode, ArrowUpRight } from 'lucide-react';
-import { SALON_INFO, SALON_PHOTOS, buildWhatsAppUrl } from '../data/salonData';
+import { SALON_INFO, buildWhatsAppUrl } from '../data/salonData';
+import { useCms } from '../cms/CmsContext';
 import { WhatsAppIcon } from './WhatsAppIcon';
 import { BlurReveal } from './BlurReveal';
 
@@ -12,6 +13,7 @@ interface LocationContactSectionProps {
 export const LocationContactSection: React.FC<LocationContactSectionProps> = ({
   isStandalonePage = false,
 }) => {
+  const { content } = useCms();
   return (
     <motion.section
       id="contact"
@@ -27,16 +29,16 @@ export const LocationContactSection: React.FC<LocationContactSectionProps> = ({
         </p>
         {isStandalonePage ? (
           <h1 className="text-3xl sm:text-4xl font-extrabold text-[#00105B] tracking-tight">
-            Find Us & Share Your Visit
+            {content.visitHeading}
             <span className="sr-only"> — Best Salon Near Me in Dani Bigha, Aurangabad, Bihar</span>
           </h1>
         ) : (
           <h2 className="text-3xl sm:text-4xl font-extrabold text-[#00105B] tracking-tight">
-            Find Us & Share Your Visit
+            {content.visitHeading}
           </h2>
         )}
         <p className="mt-2 text-sm sm:text-base text-[#00105B]/70">
-          Right in Dani Bigha near Vayuputra Fitness Club, with easy parking outside.
+          {content.visitSubtitle}
         </p>
       </BlurReveal>
 
@@ -45,7 +47,7 @@ export const LocationContactSection: React.FC<LocationContactSectionProps> = ({
         <div className="lg:col-span-5 flex flex-col gap-5">
           <div className="relative rounded-3xl overflow-hidden shadow-md aspect-[16/9] border border-white/80 bg-[#00105B]">
             <img
-              src={SALON_PHOTOS.frontMain}
+              src={content.photos.frontMain}
               alt="Real Looks Unisex Salon Storefront in Dani Bigha, Aurangabad"
               className="w-full h-full object-cover object-center"
               loading="lazy"
@@ -62,7 +64,7 @@ export const LocationContactSection: React.FC<LocationContactSectionProps> = ({
                 <div>
                   <span className="text-[11px] font-bold uppercase tracking-wider text-[#00105B]/60">Address</span>
                   <p className="text-xs sm:text-sm font-semibold text-[#00105B] mt-0.5 leading-snug">
-                    {SALON_INFO.address}
+                    {content.visitAddress}
                   </p>
                 </div>
               </div>
@@ -74,7 +76,7 @@ export const LocationContactSection: React.FC<LocationContactSectionProps> = ({
                 <div>
                   <span className="text-[11px] font-bold uppercase tracking-wider text-[#00105B]/60">Hours</span>
                   <p className="text-xs sm:text-sm font-semibold text-[#00105B] mt-0.5">
-                    {SALON_INFO.hours}
+                    {content.visitHours}
                   </p>
                 </div>
               </div>
